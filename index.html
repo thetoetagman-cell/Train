@@ -1,0 +1,2125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="MT Codex" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#05060a" />
+<title>Monster Train Build Codex</title>
+<script>
+// Inline Service Worker — registers a cache-everything worker so the app works 100% offline
+if ('serviceWorker' in navigator) {
+  const swCode = `
+    const CACHE = 'mt-codex-v1';
+    self.addEventListener('install', e => {
+      self.skipWaiting();
+      e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/'])));
+    });
+    self.addEventListener('activate', e => {
+      e.waitUntil(clients.claim());
+    });
+    self.addEventListener('fetch', e => {
+      e.respondWith(
+        caches.match(e.request).then(cached => cached || fetch(e.request).then(res => {
+          return caches.open(CACHE).then(c => { c.put(e.request, res.clone()); return res; });
+        }).catch(() => cached))
+      );
+    });
+  `;
+  const blob = new Blob([swCode], { type: 'application/javascript' });
+  const swUrl = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl).catch(() => {});
+}
+</script>
+<style>
+/* ============================================================
+   MONSTER TRAIN BUILD CODEX — CSS
+   Paste into the CSS panel in CodePen.
+   ============================================================ */
+
+/* THEME TOKENS */
+:root {
+  --bg:           #05060a;
+  --bg-elevated:  #0b0d14;
+  --glass:        rgba(10, 12, 20, 0.9);
+  --border-soft:  rgba(255, 255, 255, 0.06);
+  --border-strong:rgba(255, 255, 255, 0.16);
+  --text:         #f5f7ff;
+  --text-soft:    #a5acc7;
+  --accent:       #6b8bff;
+  --accent-soft:  rgba(107, 139, 255, 0.4);
+  --shadow:       0 18px 45px rgba(0, 0, 0, 0.7);
+  --hellhorned:   #ff4b3a;
+  --awoken:       #4fd36b;
+  --stygian:      #4fb7ff;
+  --umbra:        #c28bff;
+  --melting:      #ffb347;
+  --wurmkin:      #5be0c8;
+}
+
+/* RESET */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: radial-gradient(circle at top, #15192a 0, #05060a 55%, #000 100%);
+  color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+
+/* APP SHELL */
+.app-shell {
+  width: 100%;
+  max-width: 1200px;
+  height: 100vh;
+  max-height: 720px;
+  margin: 0 auto;
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(145deg, rgba(10,12,20,0.96), rgba(4,5,10,0.98));
+  border-radius: 18px;
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  position: relative;
+}
+
+/* HEADER */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px 10px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.app-title {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: 0.04em;
+}
+
+.app-subtitle {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-soft);
+}
+
+.app-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ICON BUTTONS */
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  background: radial-gradient(circle at top, #1b2135, #0b0d14);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-soft);
+  cursor: pointer;
+  padding: 0;
+  transition: 140ms ease-out;
+}
+
+.icon-btn:hover {
+  border-color: var(--accent-soft);
+  color: var(--text);
+  box-shadow: 0 0 12px rgba(107, 139, 255, 0.4);
+}
+
+.icon-btn:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+/* CSS ICONS */
+.icon {
+  width: 16px;
+  height: 16px;
+  position: relative;
+}
+
+.icon-home::before {
+  content: "";
+  position: absolute;
+  inset: 3px 4px 5px;
+  border-left: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+}
+.icon-home::after {
+  content: "";
+  position: absolute;
+  left: 3px; right: 3px; top: 3px;
+  height: 7px;
+  border-left: 2px solid currentColor;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.icon-back::before {
+  content: "";
+  position: absolute;
+  left: 3px; top: 4px; bottom: 4px;
+  border-left: 2px solid currentColor;
+}
+.icon-back::after {
+  content: "";
+  position: absolute;
+  left: 4px; top: 7px;
+  width: 7px; height: 7px;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.icon-map::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 3px;
+  border: 2px solid currentColor;
+}
+.icon-map::after {
+  content: "";
+  position: absolute;
+  left: 4px; right: 4px; top: 6px;
+  height: 2px;
+  background: currentColor;
+}
+
+.icon-close::before,
+.icon-close::after {
+  content: "";
+  position: absolute;
+  left: 3px; right: 3px; top: 7px;
+  height: 2px;
+  background: currentColor;
+}
+.icon-close::before { transform: rotate(45deg); }
+.icon-close::after  { transform: rotate(-45deg); }
+
+/* MAIN AREA */
+.app-main {
+  flex: 1;
+  display: flex;
+  position: relative;
+  padding: 10px 4px 4px;
+  overflow: hidden;
+}
+
+/* SCREENS */
+.screen {
+  position: absolute;
+  inset: 0;
+  padding: 8px 10px 10px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(12px);
+  transition: 160ms ease-out;
+  overflow-y: auto;
+}
+
+.screen-active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+.screen-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+/* GRIDS */
+.clan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.path-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.secondary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.build-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 8px;
+  max-height: calc(100% - 40px);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* CLAN PILLS */
+.clan-pill {
+  background: var(--glass);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  transition: 140ms ease-out;
+}
+
+.clan-pill:hover {
+  border-color: var(--accent-soft);
+  box-shadow: 0 0 14px rgba(107, 139, 255, 0.35);
+}
+
+.clan-pill:active { transform: scale(0.97); }
+
+/* Per-clan accent colors */
+.clan-hellhorned { border-top: 2px solid var(--hellhorned); }
+.clan-awoken     { border-top: 2px solid var(--awoken); }
+.clan-stygian    { border-top: 2px solid var(--stygian); }
+.clan-umbra      { border-top: 2px solid var(--umbra); }
+.clan-melting    { border-top: 2px solid var(--melting); }
+.clan-wurmkin    { border-top: 2px solid var(--wurmkin); }
+
+/* CLAN ICON SHAPES */
+.clan-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.clan-icon-hellhorned {
+  background: var(--hellhorned);
+  clip-path: polygon(0 100%, 0 40%, 40% 0, 100% 0, 60% 40%, 60% 100%);
+}
+.clan-icon-awoken {
+  background: var(--awoken);
+  clip-path: ellipse(60% 40% at 50% 50%);
+}
+.clan-icon-stygian {
+  background: var(--stygian);
+  clip-path: polygon(50% 0%,60% 20%,80% 20%,65% 35%,80% 50%,65% 65%,80% 80%,60% 80%,50% 100%,40% 80%,20% 80%,35% 65%,20% 50%,35% 35%,20% 20%,40% 20%);
+}
+.clan-icon-umbra {
+  background: var(--umbra);
+  clip-path: polygon(0 50%,20% 20%,40% 0,60% 0,80% 20%,100% 50%,80% 80%,60% 100%,40% 100%,20% 80%);
+}
+.clan-icon-melting {
+  background: var(--melting);
+  clip-path: ellipse(40% 60% at 50% 40%);
+}
+.clan-icon-wurmkin {
+  background: var(--wurmkin);
+  clip-path: polygon(50% 0%,70% 10%,85% 30%,90% 50%,85% 70%,70% 90%,50% 100%,30% 90%,15% 70%,10% 50%,15% 30%,30% 10%);
+}
+
+/* PATH CARDS */
+.path-card {
+  background: var(--glass);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 18px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  transition: 140ms ease-out;
+}
+
+.path-card:hover {
+  border-color: var(--accent-soft);
+  box-shadow: 0 0 14px rgba(107, 139, 255, 0.35);
+}
+
+.path-card:active { transform: scale(0.97); }
+
+/* BUILD CARDS */
+.build-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: 140ms ease-out;
+}
+
+.build-card:hover {
+  border-color: var(--accent-soft);
+  box-shadow: 0 0 14px rgba(107, 139, 255, 0.35);
+}
+
+.build-card h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.build-card h4 {
+  margin: 8px 0 2px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.build-card p {
+  margin: 0 0 2px;
+  font-size: 13px;
+  color: var(--text-soft);
+  line-height: 1.5;
+}
+
+.build-card p strong {
+  color: var(--text);
+}
+
+.build-meta {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: var(--text-soft);
+  font-style: italic;
+}
+
+.build-section {
+  border-top: 1px solid var(--border-soft);
+  padding-top: 6px;
+  margin-top: 4px;
+}
+
+/* TAGS */
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(107, 139, 255, 0.15);
+  border: 1px solid var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* MINI-MAP OVERLAY */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 160ms ease-out;
+  z-index: 10;
+}
+
+.overlay-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.overlay-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+}
+
+.overlay-panel {
+  position: relative;
+  width: 88%;
+  max-width: 380px;
+  background: var(--glass);
+  border-radius: 18px;
+  border: 1px solid var(--border-strong);
+  padding: 16px 20px;
+  box-shadow: var(--shadow);
+}
+
+.overlay-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.overlay-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.overlay-body {
+  padding-top: 4px;
+}
+
+.mini-map-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mm-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
+.mm-node {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  flex-shrink: 0;
+  transition: background 200ms ease;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+</style>
+</head>
+<body>
+<div id="app" class="app-shell">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="app-title-block">
+      <h1 class="app-title">Monster Train Build Codex</h1>
+      <p class="app-subtitle">All clans · All paths · All secondaries</p>
+    </div>
+    <div class="app-header-actions">
+      <button id="homeBtn" class="icon-btn" aria-label="Home">
+        <span class="icon icon-home"></span>
+      </button>
+      <button id="backBtn" class="icon-btn" aria-label="Back">
+        <span class="icon icon-back"></span>
+      </button>
+      <button id="mapBtn" class="icon-btn" aria-label="Mini-map">
+        <span class="icon icon-map"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- SCREENS -->
+  <main class="app-main">
+
+    <section id="screen-clan" class="screen screen-active">
+      <h2 class="screen-title">Select a Clan</h2>
+      <div id="clanGrid" class="clan-grid"></div>
+    </section>
+
+    <section id="screen-path" class="screen">
+      <h2 class="screen-title">Select a Champion Path</h2>
+      <div id="pathGrid" class="path-grid"></div>
+    </section>
+
+    <section id="screen-secondary" class="screen">
+      <h2 class="screen-title">Select a Secondary Clan</h2>
+      <div id="secondaryGrid" class="secondary-grid"></div>
+    </section>
+
+    <section id="screen-builds" class="screen">
+      <h2 id="buildScreenTitle" class="screen-title">Builds</h2>
+      <div id="buildList" class="build-list"></div>
+    </section>
+
+  </main>
+
+  <!-- MINI-MAP OVERLAY -->
+  <div id="miniMapOverlay" class="overlay overlay-hidden">
+    <div class="overlay-backdrop"></div>
+    <div class="overlay-panel">
+      <header class="overlay-header">
+        <h2 class="overlay-title">Navigation Map</h2>
+        <button id="closeMapBtn" class="icon-btn" aria-label="Close map">
+          <span class="icon icon-close"></span>
+        </button>
+      </header>
+      <div class="overlay-body">
+        <div class="mini-map-grid">
+          <div class="mm-step" data-step="clan">
+            <div class="mm-node"></div><span>Select Clan</span>
+          </div>
+          <div class="mm-step" data-step="path">
+            <div class="mm-node"></div><span>Select Path</span>
+          </div>
+          <div class="mm-step" data-step="secondary">
+            <div class="mm-node"></div><span>Select Secondary</span>
+          </div>
+          <div class="mm-step" data-step="builds">
+            <div class="mm-node"></div><span>View Builds</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script>
+/* ==========================================================
+   MONSTER TRAIN BUILD CODEX — Fixed JS for CodePen
+   Paste into the JS panel.
+   ========================================================== */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+/* ---------------------------------------------------
+   CORE DOM HOOKS
+--------------------------------------------------- */
+const screens = {
+  clan:      document.getElementById("screen-clan"),
+  path:      document.getElementById("screen-path"),
+  secondary: document.getElementById("screen-secondary"),
+  builds:    document.getElementById("screen-builds")
+};
+
+const clanGrid       = document.getElementById("clanGrid");
+const pathGrid       = document.getElementById("pathGrid");
+const secondaryGrid  = document.getElementById("secondaryGrid");
+const buildList      = document.getElementById("buildList");
+const buildScreenTitle = document.getElementById("buildScreenTitle");
+
+const miniMapOverlay = document.getElementById("miniMapOverlay");
+const closeMapBtn    = document.getElementById("closeMapBtn");
+const mapBtn         = document.getElementById("mapBtn");
+const homeBtn        = document.getElementById("homeBtn");
+const backBtn        = document.getElementById("backBtn");
+
+/* ---------------------------------------------------
+   APP STATE
+--------------------------------------------------- */
+let state = { primary: null, pathId: null, secondary: null };
+
+/* ---------------------------------------------------
+   SCREEN NAVIGATION
+   FIX: original JS toggled class "active" but CSS defines "screen-active"
+--------------------------------------------------- */
+function showScreen(name) {
+  Object.values(screens).forEach(s => s.classList.remove("screen-active"));
+  screens[name].classList.add("screen-active");
+  updateMiniMap(name);
+}
+
+homeBtn.onclick = () => {
+  state = { primary: null, pathId: null, secondary: null };
+  showScreen("clan");
+};
+
+backBtn.onclick = () => {
+  if (screens.builds.classList.contains("screen-active"))    return showScreen("secondary");
+  if (screens.secondary.classList.contains("screen-active")) return showScreen("path");
+  if (screens.path.classList.contains("screen-active"))      return showScreen("clan");
+};
+
+/* ---------------------------------------------------
+   MINI-MAP LOGIC
+   FIX: original toggled class "hidden" but CSS defines "overlay-hidden"
+--------------------------------------------------- */
+mapBtn.onclick      = () => miniMapOverlay.classList.remove("overlay-hidden");
+closeMapBtn.onclick = () => miniMapOverlay.classList.add("overlay-hidden");
+
+function updateMiniMap(step) {
+  const steps = ["clan", "path", "secondary", "builds"];
+  document.querySelectorAll(".mm-step").forEach(node => {
+    const s = node.dataset.step;
+    node.querySelector(".mm-node").style.background =
+      steps.indexOf(s) <= steps.indexOf(step)
+        ? "rgba(255,255,255,0.55)"
+        : "rgba(255,255,255,0.18)";
+  });
+}
+
+/* ---------------------------------------------------
+   CLAN DATA
+--------------------------------------------------- */
+const CLANS = ["Hellhorned", "Awoken", "Stygian", "Umbra", "Melting", "Wurmkin"];
+
+/* ---------------------------------------------------
+   CLAN GRID — built dynamically on page load
+   FIX: original used querySelectorAll(".clan-pill") at load time,
+        but no pills existed yet in the HTML — nothing would render.
+        Now we build them here just like paths and secondaries.
+--------------------------------------------------- */
+function buildClanGrid() {
+  clanGrid.innerHTML = "";
+  CLANS.forEach(clan => {
+    const btn = document.createElement("button");
+    btn.className = `clan-pill clan-${clan.toLowerCase()}`;
+    btn.dataset.clan = clan;
+
+    // Clan icon shape
+    const icon = document.createElement("div");
+    icon.className = `clan-icon clan-icon-${clan.toLowerCase()}`;
+
+    const label = document.createElement("span");
+    label.textContent = clan;
+
+    btn.appendChild(icon);
+    btn.appendChild(label);
+
+    btn.onclick = () => {
+      state.primary = clan;
+      loadPaths(clan);
+      showScreen("path");
+    };
+
+    clanGrid.appendChild(btn);
+  });
+}
+
+/* ---------------------------------------------------
+   PATH DATA
+--------------------------------------------------- */
+const PATHS = {
+  Hellhorned: [
+    { id: "brawler",     name: "Brawler" },
+    { id: "hornbreaker", name: "Hornbreaker" },
+    { id: "rage",        name: "Rage" }
+  ],
+  Awoken: [
+    { id: "sentient",  name: "The Sentient" },
+    { id: "thornlord", name: "Thornlord" },
+    { id: "bristling", name: "Bristling" }
+  ],
+  Stygian: [
+    { id: "tethys",    name: "Tethys" },
+    { id: "frostbite", name: "Frostbite" },
+    { id: "incant",    name: "Incant" }
+  ],
+  Umbra: [
+    { id: "penumbra",     name: "Penumbra" },
+    { id: "gorge",        name: "Gorge" },
+    { id: "morselmaster", name: "Morselmaster" }
+  ],
+  Melting: [
+    { id: "burnout", name: "Burnout" },
+    { id: "reform",  name: "Reform" },
+    { id: "ticks",   name: "Ticks" }
+  ],
+  Wurmkin: [
+    { id: "echo",  name: "Echo" },
+    { id: "eggs",  name: "Eggs" },
+    { id: "shard", name: "Shard" }
+  ]
+};
+
+/* ---------------------------------------------------
+   LOAD PATHS
+--------------------------------------------------- */
+function loadPaths(clan) {
+  pathGrid.innerHTML = "";
+  PATHS[clan].forEach(p => {
+    const card = document.createElement("div");
+    card.className = "path-card";
+    card.textContent = p.name;
+    card.onclick = () => {
+      state.pathId = p.id;
+      loadSecondary();
+      showScreen("secondary");
+    };
+    pathGrid.appendChild(card);
+  });
+}
+
+/* ---------------------------------------------------
+   LOAD SECONDARY CLANS
+--------------------------------------------------- */
+function loadSecondary() {
+  secondaryGrid.innerHTML = "";
+  CLANS
+    .filter(c => c !== state.primary)
+    .forEach(c => {
+      const btn = document.createElement("button");
+      btn.className = `clan-pill clan-${c.toLowerCase()}`;
+      btn.dataset.clan = c;
+
+      const icon = document.createElement("div");
+      icon.className = `clan-icon clan-icon-${c.toLowerCase()}`;
+
+      const label = document.createElement("span");
+      label.textContent = c;
+
+      btn.appendChild(icon);
+      btn.appendChild(label);
+
+      btn.onclick = () => {
+        state.secondary = c;
+        loadBuilds();
+        showScreen("builds");
+      };
+      secondaryGrid.appendChild(btn);
+    });
+}
+
+/* ---------------------------------------------------
+   BUILD RENDERING
+--------------------------------------------------- */
+function loadBuilds() {
+  buildList.innerHTML = "";
+  const filtered = BUILDS.filter(b =>
+    b.primary   === state.primary &&
+    b.pathId    === state.pathId  &&
+    b.secondary === state.secondary
+  );
+
+  buildScreenTitle.textContent = `${state.primary} › ${state.pathId} › ${state.secondary}`;
+
+  if (filtered.length === 0) {
+    buildList.innerHTML = `<p style="color:var(--text-soft);text-align:center;padding:2rem;">No builds found for this combination.</p>`;
+    return;
+  }
+
+  filtered.forEach(build => {
+    const card = document.createElement("div");
+    card.className = "build-card";
+    card.innerHTML = `
+      <h3>${build.title}</h3>
+      <p class="build-meta">${build.meta}</p>
+
+      <div class="build-section">
+        <h4>Floor Plan</h4>
+        <p><strong>Top:</strong> ${build.floorPlan.top}</p>
+        <p><strong>Mid:</strong> ${build.floorPlan.mid}</p>
+        <p><strong>Bottom:</strong> ${build.floorPlan.bottom}</p>
+      </div>
+
+      <div class="build-section">
+        <h4>Placement Logic</h4>
+        <p><strong>Frontline:</strong> ${build.placementLogic.frontline}</p>
+        <p><strong>Backline:</strong> ${build.placementLogic.backline}</p>
+        <p><strong>Support:</strong> ${build.placementLogic.support}</p>
+      </div>
+
+      <div class="build-section">
+        <h4>Sequencing</h4>
+        <p><strong>Turn 1:</strong> ${build.sequencing.turn1}</p>
+        <p><strong>Turn 2:</strong> ${build.sequencing.turn2}</p>
+        <p><strong>Turn 3:</strong> ${build.sequencing.turn3}</p>
+        <p><strong>Ongoing:</strong> ${build.sequencing.ongoing}</p>
+      </div>
+
+      <div class="build-section">
+        <h4>Draft Priorities</h4>
+        <p><strong>Units:</strong> ${build.draftPriorities.units.join(", ")}</p>
+        <p><strong>Spells:</strong> ${build.draftPriorities.spells.join(", ")}</p>
+        <p><strong>Upgrades:</strong> ${build.draftPriorities.upgrades.join(", ")}</p>
+        <p><strong>Artifacts:</strong> ${build.draftPriorities.artifacts.join(", ")}</p>
+      </div>
+
+      <div class="build-section">
+        <h4>Why It Works</h4>
+        <p>${build.whyItWorks}</p>
+      </div>
+
+      <div class="tag-row">
+        ${build.tags.map(t => `<span class="tag">${t}</span>`).join("")}
+      </div>
+    `;
+    buildList.appendChild(card);
+  });
+}
+
+/* ==========================================================
+   BUILD DATA — ALL 90 BUILDS
+   ========================================================== */
+const BUILDS = [
+
+  /* --------------------------------------------------------
+     HELLHORNED — BRAWLER (1–5)
+  -------------------------------------------------------- */
+  {
+    id: "hellhorned_brawler_awoken",
+    primary: "Hellhorned", pathId: "brawler", secondary: "Awoken",
+    title: "Brawler + Awoken Sustain",
+    meta: "Rage-scaling frontline supported by Awoken regen and backline stability.",
+    floorPlan: { top: "Champion frontline with Awoken healer behind.", mid: "Optional support such as Animus or utility.", bottom: "Chump blockers or reform targets." },
+    placementLogic: { frontline: "Champion must take hits to scale Rage. Add +HP or Armor.", backline: "Awoken unit provides Regen and sustain; must be protected.", support: "Optional mid-floor unit helps stabilize early waves." },
+    sequencing: { turn1: "Play champion top floor for maximum scaling time.", turn2: "Place Awoken support behind champion.", turn3: "Begin stacking Rage and Regen.", ongoing: "Maintain Rage and healing before boss waves." },
+    draftPriorities: { units: ["Awoken Hollow","Animus of Will","Steelworker"], spells: ["Regen spells","Armor spells","Rage application"], upgrades: ["Multistrike","+HP","Holdover Regen"], artifacts: ["Rage on friendly units","Healing boosts"] },
+    whyItWorks: "Frontline Rage scaling supported by Awoken sustain creates a stable, high-damage top floor capable of handling both waves and bosses.",
+    tags: ["Frontline","Rage","Regen","Top Floor","Sustain"]
+  },
+  {
+    id: "hellhorned_brawler_stygian",
+    primary: "Hellhorned", pathId: "brawler", secondary: "Stygian",
+    title: "Brawler + Frostbite Support",
+    meta: "Rage scaling combined with Frostbite chip damage for wave control.",
+    floorPlan: { top: "Champion frontline with Stygian backliner applying Frostbite.", mid: "Incant unit or spell weakness support.", bottom: "Chump blockers for early waves." },
+    placementLogic: { frontline: "Champion absorbs hits and scales Rage.", backline: "Stygian unit applies Frostbite and spell weakness.", support: "Incant units thrive on mid-floor safety." },
+    sequencing: { turn1: "Champion top floor.", turn2: "Place Stygian backliner.", turn3: "Start stacking Rage and Frostbite.", ongoing: "Use spells to trigger Incants and apply Frostbite." },
+    draftPriorities: { units: ["Sirens","Incant units","Spell Weakness units"], spells: ["Frostbite spells","Damage spells","Armor"], upgrades: ["Multistrike","Magic Power","Holdover"], artifacts: ["Frostbite scaling","Incant triggers"] },
+    whyItWorks: "Rage handles bosses while Frostbite and Incant pressure control waves, giving a balanced offense-defense hybrid.",
+    tags: ["Rage","Frostbite","Incant","Hybrid"]
+  },
+  {
+    id: "hellhorned_brawler_umbra",
+    primary: "Hellhorned", pathId: "brawler", secondary: "Umbra",
+    title: "Brawler + Morsel Fuel Engine",
+    meta: "Rage scaling with Umbra providing damage shields and stat boosts.",
+    floorPlan: { top: "Champion frontline with Umbra feeder behind.", mid: "Morsel Maker or Jeweler.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Champion scales Rage and benefits from Morsel stats.", backline: "Umbra feeder generates Morsels safely.", support: "Morsel Maker on mid-floor avoids sweep damage." },
+    sequencing: { turn1: "Champion top.", turn2: "Place Umbra feeder.", turn3: "Start feeding Morsels.", ongoing: "Maintain Rage and damage shield generation." },
+    draftPriorities: { units: ["Morsel Maker","Morsel Jeweler","Gorge units"], spells: ["Damage Shield","Stat Morsels","Armor"], upgrades: ["Multistrike","+HP","Damage Shield"], artifacts: ["Morsel generation","Damage Shield scaling"] },
+    whyItWorks: "Morsels provide survivability and scaling while Rage multiplies the champion's offensive output.",
+    tags: ["Rage","Morsels","Scaling","Top Floor"]
+  },
+  {
+    id: "hellhorned_brawler_melting",
+    primary: "Hellhorned", pathId: "brawler", secondary: "Melting",
+    title: "Brawler + Burnout Support",
+    meta: "Rage scaling with Melting providing explosive backline damage.",
+    floorPlan: { top: "Champion frontline with Melting damage unit behind.", mid: "Reform engine.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Champion tanks and scales Rage.", backline: "Melting unit deals burst damage but needs Reform.", support: "Reform units stay mid-floor for safety." },
+    sequencing: { turn1: "Champion top.", turn2: "Place Melting backliner.", turn3: "Begin Reform cycle.", ongoing: "Maintain Rage and Reform loops." },
+    draftPriorities: { units: ["Wickless Baron","Draft","Bounty Stalker"], spells: ["Reform","Burnout","Damage spells"], upgrades: ["Multistrike","Burnout extension","+HP"], artifacts: ["Burnout scaling","Reform boosts"] },
+    whyItWorks: "Rage handles frontline damage while Melting units provide burst DPS through Reform loops.",
+    tags: ["Rage","Burnout","Reform","Hybrid"]
+  },
+  {
+    id: "hellhorned_brawler_wurmkin",
+    primary: "Hellhorned", pathId: "brawler", secondary: "Wurmkin",
+    title: "Brawler + Echo Support",
+    meta: "Rage scaling enhanced by Echo triggers and Wurmkin utility.",
+    floorPlan: { top: "Champion frontline with Echo backliner.", mid: "Egg or Echo support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Champion scales Rage and absorbs hits.", backline: "Echo unit provides Charged Echoes and utility.", support: "Eggs or Echo units on mid-floor avoid sweep." },
+    sequencing: { turn1: "Champion top.", turn2: "Place Echo backliner.", turn3: "Start generating Charged Echoes.", ongoing: "Maintain Rage and Echo triggers." },
+    draftPriorities: { units: ["Kinhost Vessel","Echo units","Eggs"], spells: ["Echo generation","Armor","Damage"], upgrades: ["Multistrike","+HP","Echo boosts"], artifacts: ["Charged Echo scaling","Egg hatching"] },
+    whyItWorks: "Echo triggers amplify Rage scaling while Wurmkin utility stabilizes the floor.",
+    tags: ["Rage","Echo","Scaling","Hybrid"]
+  },
+
+  /* --------------------------------------------------------
+     HELLHORNED — HORNBREAKER (6–10)
+  -------------------------------------------------------- */
+  {
+    id: "hellhorned_hornbreaker_awoken",
+    primary: "Hellhorned", pathId: "hornbreaker", secondary: "Awoken",
+    title: "Hornbreaker + Awoken Regen Wall",
+    meta: "Sustain-focused frontline with Hornbreaker's armor spikes and Awoken regen.",
+    floorPlan: { top: "Hornbreaker Prince in front, Awoken healer behind.", mid: "Optional Thorned support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Prince tanks and scales armor/spikes.", backline: "Awoken unit keeps the frontline alive with Regen.", support: "Thorned units add chip damage safely." },
+    sequencing: { turn1: "Prince top floor.", turn2: "Place Awoken healer.", turn3: "Start stacking Regen and Armor.", ongoing: "Maintain sustain and chip damage." },
+    draftPriorities: { units: ["Awoken Hollow","Shattered Shell","Animus of Will"], spells: ["Regen","Armor","Spikes"], upgrades: ["+HP","Armor","Holdover Regen"], artifacts: ["Regen boosts","Spikes scaling"] },
+    whyItWorks: "Prince becomes nearly unkillable with Regen and Armor while spikes handle waves and bosses.",
+    tags: ["Armor","Regen","Sustain","Frontline"]
+  },
+  {
+    id: "hellhorned_hornbreaker_stygian",
+    primary: "Hellhorned", pathId: "hornbreaker", secondary: "Stygian",
+    title: "Hornbreaker + Incant Frostwall",
+    meta: "Prince tanks while Stygian Incant units scale damage and control waves.",
+    floorPlan: { top: "Prince frontline, Stygian Incant unit behind.", mid: "Spell weakness support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Prince absorbs hits and builds armor.", backline: "Incant unit scales with spells.", support: "Spell weakness units amplify damage." },
+    sequencing: { turn1: "Prince top.", turn2: "Place Incant unit.", turn3: "Begin spell cycling.", ongoing: "Maintain armor and Incant triggers." },
+    draftPriorities: { units: ["Sirens","Spell Weakness units","Incant units"], spells: ["Cheap spells","Frostbite","Armor"], upgrades: ["Magic Power","Holdover","+HP"], artifacts: ["Incant triggers","Frostbite scaling"] },
+    whyItWorks: "Prince tanks indefinitely while Incant units scale to massive damage, controlling both waves and bosses.",
+    tags: ["Incant","Armor","Frostbite","Scaling"]
+  },
+  {
+    id: "hellhorned_hornbreaker_umbra",
+    primary: "Hellhorned", pathId: "hornbreaker", secondary: "Umbra",
+    title: "Hornbreaker + Damage Shield Gorge",
+    meta: "Prince tanks while Umbra provides damage shields and stat boosts.",
+    floorPlan: { top: "Prince frontline, Umbra feeder behind.", mid: "Morsel Maker.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Prince benefits from damage shields and armor.", backline: "Feeder generates Morsels safely.", support: "Morsel Maker stays mid-floor to avoid sweep." },
+    sequencing: { turn1: "Prince top.", turn2: "Place feeder.", turn3: "Start generating Morsels.", ongoing: "Maintain armor and damage shields." },
+    draftPriorities: { units: ["Morsel Maker","Jeweler","Gorge units"], spells: ["Damage Shield","Stat Morsels","Armor"], upgrades: ["+HP","Damage Shield","Multistrike"], artifacts: ["Morsel generation","Damage Shield scaling"] },
+    whyItWorks: "Prince becomes nearly invincible with damage shields while Morsels add scaling and survivability.",
+    tags: ["Damage Shield","Morsels","Armor","Scaling"]
+  },
+  {
+    id: "hellhorned_hornbreaker_melting",
+    primary: "Hellhorned", pathId: "hornbreaker", secondary: "Melting",
+    title: "Hornbreaker + Reform Burnout Engine",
+    meta: "Prince tanks while Melting units deliver burst DPS through Reform loops.",
+    floorPlan: { top: "Prince frontline, Melting DPS behind.", mid: "Reform engine.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Prince tanks and builds armor.", backline: "Melting unit deals burst damage but needs Reform.", support: "Reform units stay mid-floor for safety." },
+    sequencing: { turn1: "Prince top.", turn2: "Place Melting DPS.", turn3: "Start Reform cycle.", ongoing: "Maintain armor and Reform loops." },
+    draftPriorities: { units: ["Draft","Wickless Baron","Bounty Stalker"], spells: ["Reform","Burnout","Damage"], upgrades: ["Burnout extension","Multistrike","+HP"], artifacts: ["Reform boosts","Burnout scaling"] },
+    whyItWorks: "Prince tanks indefinitely while Melting units deliver massive burst damage every Reform cycle.",
+    tags: ["Reform","Burnout","Armor","Burst"]
+  },
+  {
+    id: "hellhorned_hornbreaker_wurmkin",
+    primary: "Hellhorned", pathId: "hornbreaker", secondary: "Wurmkin",
+    title: "Hornbreaker + Echo Armor Engine",
+    meta: "Prince's armor scaling synergizes with Charged Echoes for extra utility and control.",
+    floorPlan: { top: "Prince frontline, Echo unit behind.", mid: "Egg or Echo support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Prince tanks and builds armor.", backline: "Echo unit generates Charged Echoes.", support: "Eggs or Echo units stay mid-floor for safety." },
+    sequencing: { turn1: "Prince top.", turn2: "Place Echo backliner.", turn3: "Start generating Charged Echoes.", ongoing: "Maintain armor and Echo triggers." },
+    draftPriorities: { units: ["Kinhost Vessel","Echo units","Eggs"], spells: ["Echo generation","Armor","Damage"], upgrades: ["+HP","Armor","Echo boosts"], artifacts: ["Charged Echo scaling","Egg hatching"] },
+    whyItWorks: "Prince's armor scaling pairs perfectly with Echo utility, creating a durable and flexible top floor.",
+    tags: ["Armor","Echo","Scaling","Hybrid"]
+  },
+
+  /* --------------------------------------------------------
+     HELLHORNED — RAGE (11–15)
+  -------------------------------------------------------- */
+  {
+    id: "hellhorned_rage_awoken",
+    primary: "Hellhorned", pathId: "rage", secondary: "Awoken",
+    title: "Rage Prince + Awoken Regen Battery",
+    meta: "High Rage scaling supported by Awoken sustain to keep the Prince alive through heavy hits.",
+    floorPlan: { top: "Rage Prince in front, Awoken healer behind.", mid: "Optional Thorned or Regen support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Prince must take hits to maintain Rage scaling.", backline: "Awoken healer keeps Prince alive with Regen.", support: "Thorned units add chip damage safely." },
+    sequencing: { turn1: "Prince top floor.", turn2: "Place Awoken healer.", turn3: "Start stacking Rage and Regen.", ongoing: "Maintain sustain and Rage before boss waves." },
+    draftPriorities: { units: ["Awoken Hollow","Animus of Will","Shattered Shell"], spells: ["Regen","Armor","Rage application"], upgrades: ["Multistrike","+HP","Holdover Regen"], artifacts: ["Rage scaling","Healing boosts"] },
+    whyItWorks: "Rage Prince becomes a monster when backed by consistent Regen, allowing him to survive long enough to scale.",
+    tags: ["Rage","Regen","Scaling","Frontline"]
+  },
+  {
+    id: "hellhorned_rage_stygian",
+    primary: "Hellhorned", pathId: "rage", secondary: "Stygian",
+    title: "Rage Prince + Frostbite Amplifier",
+    meta: "Rage handles bosses while Frostbite and Incant pressure control waves.",
+    floorPlan: { top: "Prince frontline, Stygian Frostbite unit behind.", mid: "Incant support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Prince tanks and scales Rage.", backline: "Stygian unit applies Frostbite and spell weakness.", support: "Incant units thrive on mid-floor safety." },
+    sequencing: { turn1: "Prince top.", turn2: "Place Frostbite backliner.", turn3: "Start stacking Rage and Frostbite.", ongoing: "Use spells to trigger Incants and apply Frostbite." },
+    draftPriorities: { units: ["Sirens","Spell Weakness units","Incant units"], spells: ["Frostbite","Cheap spells","Armor"], upgrades: ["Magic Power","Holdover","Multistrike"], artifacts: ["Frostbite scaling","Incant triggers"] },
+    whyItWorks: "Rage Prince crushes bosses while Frostbite and Incant units melt waves before they climb.",
+    tags: ["Rage","Frostbite","Incant","Hybrid"]
+  },
+  {
+    id: "hellhorned_rage_umbra",
+    primary: "Hellhorned", pathId: "rage", secondary: "Umbra",
+    title: "Rage Prince + Gorge Shield Engine",
+    meta: "Rage scaling combined with Morsel-fed survivability and damage shields.",
+    floorPlan: { top: "Prince frontline, Umbra feeder behind.", mid: "Morsel Maker.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Prince benefits from Morsel stats and damage shields.", backline: "Feeder generates Morsels safely.", support: "Morsel Maker stays mid-floor to avoid sweep." },
+    sequencing: { turn1: "Prince top.", turn2: "Place feeder.", turn3: "Start feeding Morsels.", ongoing: "Maintain Rage and damage shields." },
+    draftPriorities: { units: ["Morsel Maker","Jeweler","Gorge units"], spells: ["Damage Shield","Stat Morsels","Armor"], upgrades: ["Multistrike","+HP","Damage Shield"], artifacts: ["Morsel generation","Damage Shield scaling"] },
+    whyItWorks: "Morsels give Prince the survivability he needs to keep Rage scaling through long fights.",
+    tags: ["Rage","Morsels","Damage Shield","Scaling"]
+  },
+  {
+    id: "hellhorned_rage_melting",
+    primary: "Hellhorned", pathId: "rage", secondary: "Melting",
+    title: "Rage Prince + Reform Burst Engine",
+    meta: "Prince tanks while Melting units deliver massive burst DPS through Reform loops.",
+    floorPlan: { top: "Prince frontline, Melting DPS behind.", mid: "Reform engine.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Prince tanks and scales Rage.", backline: "Melting unit deals burst damage but needs Reform.", support: "Reform units stay mid-floor for safety." },
+    sequencing: { turn1: "Prince top.", turn2: "Place Melting DPS.", turn3: "Start Reform cycle.", ongoing: "Maintain Rage and Reform loops." },
+    draftPriorities: { units: ["Draft","Wickless Baron","Bounty Stalker"], spells: ["Reform","Burnout","Damage"], upgrades: ["Burnout extension","Multistrike","+HP"], artifacts: ["Reform boosts","Burnout scaling"] },
+    whyItWorks: "Rage Prince handles bosses while Melting units deliver explosive wave and boss damage every Reform cycle.",
+    tags: ["Rage","Reform","Burnout","Burst"]
+  },
+  {
+    id: "hellhorned_rage_wurmkin",
+    primary: "Hellhorned", pathId: "rage", secondary: "Wurmkin",
+    title: "Rage Prince + Echo Trigger Engine",
+    meta: "Rage scaling enhanced by Charged Echoes and Wurmkin utility.",
+    floorPlan: { top: "Prince frontline, Echo unit behind.", mid: "Egg or Echo support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Prince tanks and scales Rage.", backline: "Echo unit generates Charged Echoes.", support: "Eggs or Echo units stay mid-floor for safety." },
+    sequencing: { turn1: "Prince top.", turn2: "Place Echo backliner.", turn3: "Start generating Charged Echoes.", ongoing: "Maintain Rage and Echo triggers." },
+    draftPriorities: { units: ["Kinhost Vessel","Echo units","Eggs"], spells: ["Echo generation","Armor","Damage"], upgrades: ["Multistrike","+HP","Echo boosts"], artifacts: ["Charged Echo scaling","Egg hatching"] },
+    whyItWorks: "Echo triggers amplify Rage scaling while Wurmkin utility stabilizes the floor and boosts consistency.",
+    tags: ["Rage","Echo","Scaling","Hybrid"]
+  },
+
+  /* --------------------------------------------------------
+     AWOKEN — SENTIENT (16–20)
+  -------------------------------------------------------- */
+  {
+    id: "awoken_sentient_hellhorned",
+    primary: "Awoken", pathId: "sentient", secondary: "Hellhorned",
+    title: "Sentient Thorns + Hellhorned Rage Support",
+    meta: "Thorned Sentient tanks while Hellhorned units add Rage-fueled backline damage.",
+    floorPlan: { top: "Sentient frontline, Hellhorned DPS behind.", mid: "Optional Thorned or Regen support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Sentient absorbs hits and deals damage via Thorns.", backline: "Hellhorned DPS scales with Rage and stays protected.", support: "Regen units help keep Sentient alive." },
+    sequencing: { turn1: "Sentient top.", turn2: "Place Hellhorned DPS.", turn3: "Start stacking Regen and Rage.", ongoing: "Maintain sustain and Rage scaling." },
+    draftPriorities: { units: ["Animus of Will","Shattered Shell","Steelworker"], spells: ["Regen","Spikes","Rage"], upgrades: ["Multistrike","+HP","Holdover Regen"], artifacts: ["Spikes scaling","Rage boosts"] },
+    whyItWorks: "Sentient tanks effortlessly while Hellhorned DPS scales into a boss-melting machine.",
+    tags: ["Thorns","Regen","Rage","Frontline"]
+  },
+  {
+    id: "awoken_sentient_stygian",
+    primary: "Awoken", pathId: "sentient", secondary: "Stygian",
+    title: "Sentient Thorns + Frostbite Incant",
+    meta: "Sentient tanks while Stygian Incant units scale spell damage and Frostbite.",
+    floorPlan: { top: "Sentient frontline, Stygian Incant unit behind.", mid: "Spell weakness support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Sentient absorbs hits and deals Thorn damage.", backline: "Incant unit scales with spells.", support: "Spell weakness units amplify damage." },
+    sequencing: { turn1: "Sentient top.", turn2: "Place Incant unit.", turn3: "Begin spell cycling.", ongoing: "Maintain Regen and Incant triggers." },
+    draftPriorities: { units: ["Sirens","Spell Weakness units","Incant units"], spells: ["Cheap spells","Frostbite","Regen"], upgrades: ["Magic Power","Holdover","+HP"], artifacts: ["Incant triggers","Frostbite scaling"] },
+    whyItWorks: "Sentient handles tanking while Incant units scale into unstoppable spell engines.",
+    tags: ["Thorns","Incant","Frostbite","Scaling"]
+  },
+  {
+    id: "awoken_sentient_umbra",
+    primary: "Awoken", pathId: "sentient", secondary: "Umbra",
+    title: "Sentient Thorns + Morsel Sustain",
+    meta: "Sentient tanks while Umbra provides Morsel-fed scaling and survivability.",
+    floorPlan: { top: "Sentient frontline, Umbra feeder behind.", mid: "Morsel Maker.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Sentient tanks and deals Thorn damage.", backline: "Feeder generates Morsels safely.", support: "Morsel Maker stays mid-floor to avoid sweep." },
+    sequencing: { turn1: "Sentient top.", turn2: "Place feeder.", turn3: "Start generating Morsels.", ongoing: "Maintain Regen and Morsel scaling." },
+    draftPriorities: { units: ["Morsel Maker","Jeweler","Gorge units"], spells: ["Damage Shield","Stat Morsels","Regen"], upgrades: ["+HP","Damage Shield","Multistrike"], artifacts: ["Morsel generation","Damage Shield scaling"] },
+    whyItWorks: "Sentient tanks everything while Morsels turn your backliner into a scaling powerhouse.",
+    tags: ["Thorns","Morsels","Regen","Scaling"]
+  },
+  {
+    id: "awoken_sentient_melting",
+    primary: "Awoken", pathId: "sentient", secondary: "Melting",
+    title: "Sentient Thorns + Reform Burst",
+    meta: "Sentient tanks while Melting units deliver burst DPS through Reform loops.",
+    floorPlan: { top: "Sentient frontline, Melting DPS behind.", mid: "Reform engine.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Sentient tanks and deals Thorn damage.", backline: "Melting unit deals burst damage but needs Reform.", support: "Reform units stay mid-floor for safety." },
+    sequencing: { turn1: "Sentient top.", turn2: "Place Melting DPS.", turn3: "Start Reform cycle.", ongoing: "Maintain Regen and Reform loops." },
+    draftPriorities: { units: ["Draft","Wickless Baron","Bounty Stalker"], spells: ["Reform","Burnout","Regen"], upgrades: ["Burnout extension","Multistrike","+HP"], artifacts: ["Reform boosts","Burnout scaling"] },
+    whyItWorks: "Sentient tanks indefinitely while Melting units deliver explosive damage every Reform cycle.",
+    tags: ["Thorns","Reform","Burnout","Burst"]
+  },
+  {
+    id: "awoken_sentient_wurmkin",
+    primary: "Awoken", pathId: "sentient", secondary: "Wurmkin",
+    title: "Sentient Thorns + Echo Utility",
+    meta: "Sentient tanks while Wurmkin Echo units provide Charged Echoes and utility.",
+    floorPlan: { top: "Sentient frontline, Echo unit behind.", mid: "Egg or Echo support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Sentient tanks and deals Thorn damage.", backline: "Echo unit generates Charged Echoes.", support: "Eggs or Echo units stay mid-floor for safety." },
+    sequencing: { turn1: "Sentient top.", turn2: "Place Echo backliner.", turn3: "Start generating Charged Echoes.", ongoing: "Maintain Regen and Echo triggers." },
+    draftPriorities: { units: ["Kinhost Vessel","Echo units","Eggs"], spells: ["Echo generation","Regen","Damage"], upgrades: ["+HP","Echo boosts","Holdover Regen"], artifacts: ["Charged Echo scaling","Egg hatching"] },
+    whyItWorks: "Sentient tanks everything while Echo triggers add scaling, utility, and consistency.",
+    tags: ["Thorns","Echo","Regen","Hybrid"]
+  },
+
+  /* --------------------------------------------------------
+     AWOKEN — THORNLORD (21–25)
+  -------------------------------------------------------- */
+  {
+    id: "awoken_thornlord_hellhorned",
+    primary: "Awoken", pathId: "thornlord", secondary: "Hellhorned",
+    title: "Thornlord + Hellhorned Rage Backline",
+    meta: "Thornlord tanks with spikes while Hellhorned units scale Rage for heavy DPS.",
+    floorPlan: { top: "Thornlord frontline, Hellhorned DPS behind.", mid: "Optional Regen or Thorn support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Thornlord absorbs hits and deals spike damage.", backline: "Hellhorned DPS scales Rage safely.", support: "Regen units keep Thornlord alive." },
+    sequencing: { turn1: "Thornlord top.", turn2: "Place Hellhorned DPS.", turn3: "Start stacking Regen and Rage.", ongoing: "Maintain sustain and Rage scaling." },
+    draftPriorities: { units: ["Animus of Will","Shattered Shell","Steelworker"], spells: ["Regen","Spikes","Rage"], upgrades: ["Multistrike","+HP","Holdover Regen"], artifacts: ["Spikes scaling","Rage boosts"] },
+    whyItWorks: "Thornlord tanks everything while Hellhorned DPS becomes a boss-killing machine.",
+    tags: ["Thorns","Rage","Regen","Frontline"]
+  },
+  {
+    id: "awoken_thornlord_stygian",
+    primary: "Awoken", pathId: "thornlord", secondary: "Stygian",
+    title: "Thornlord + Frostbite Incant Wall",
+    meta: "Thornlord tanks while Stygian Incant units scale spell damage and Frostbite.",
+    floorPlan: { top: "Thornlord frontline, Stygian Incant unit behind.", mid: "Spell weakness support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Thornlord absorbs hits and deals spike damage.", backline: "Incant unit scales with spells.", support: "Spell weakness units amplify damage." },
+    sequencing: { turn1: "Thornlord top.", turn2: "Place Incant unit.", turn3: "Begin spell cycling.", ongoing: "Maintain Regen and Incant triggers." },
+    draftPriorities: { units: ["Sirens","Spell Weakness units","Incant units"], spells: ["Cheap spells","Frostbite","Regen"], upgrades: ["Magic Power","Holdover","+HP"], artifacts: ["Incant triggers","Frostbite scaling"] },
+    whyItWorks: "Thornlord handles tanking while Incant units scale into unstoppable spell engines.",
+    tags: ["Thorns","Incant","Frostbite","Scaling"]
+  },
+  {
+    id: "awoken_thornlord_umbra",
+    primary: "Awoken", pathId: "thornlord", secondary: "Umbra",
+    title: "Thornlord + Morsel Sustain Engine",
+    meta: "Thornlord tanks while Umbra provides Morsel-fed scaling and survivability.",
+    floorPlan: { top: "Thornlord frontline, Umbra feeder behind.", mid: "Morsel Maker.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Thornlord tanks and deals spike damage.", backline: "Feeder generates Morsels safely.", support: "Morsel Maker stays mid-floor to avoid sweep." },
+    sequencing: { turn1: "Thornlord top.", turn2: "Place feeder.", turn3: "Start generating Morsels.", ongoing: "Maintain Regen and Morsel scaling." },
+    draftPriorities: { units: ["Morsel Maker","Jeweler","Gorge units"], spells: ["Damage Shield","Stat Morsels","Regen"], upgrades: ["+HP","Damage Shield","Multistrike"], artifacts: ["Morsel generation","Damage Shield scaling"] },
+    whyItWorks: "Thornlord tanks everything while Morsels turn your backliner into a scaling powerhouse.",
+    tags: ["Thorns","Morsels","Regen","Scaling"]
+  },
+  {
+    id: "awoken_thornlord_melting",
+    primary: "Awoken", pathId: "thornlord", secondary: "Melting",
+    title: "Thornlord + Reform Burst Engine",
+    meta: "Thornlord tanks while Melting units deliver burst DPS through Reform loops.",
+    floorPlan: { top: "Thornlord frontline, Melting DPS behind.", mid: "Reform engine.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Thornlord tanks and deals spike damage.", backline: "Melting unit deals burst damage but needs Reform.", support: "Reform units stay mid-floor for safety." },
+    sequencing: { turn1: "Thornlord top.", turn2: "Place Melting DPS.", turn3: "Start Reform cycle.", ongoing: "Maintain Regen and Reform loops." },
+    draftPriorities: { units: ["Draft","Wickless Baron","Bounty Stalker"], spells: ["Reform","Burnout","Regen"], upgrades: ["Burnout extension","Multistrike","+HP"], artifacts: ["Reform boosts","Burnout scaling"] },
+    whyItWorks: "Thornlord tanks indefinitely while Melting units deliver explosive damage every Reform cycle.",
+    tags: ["Thorns","Reform","Burnout","Burst"]
+  },
+  {
+    id: "awoken_thornlord_wurmkin",
+    primary: "Awoken", pathId: "thornlord", secondary: "Wurmkin",
+    title: "Thornlord + Echo Utility Engine",
+    meta: "Thornlord tanks while Wurmkin Echo units provide Charged Echoes and utility.",
+    floorPlan: { top: "Thornlord frontline, Echo unit behind.", mid: "Egg or Echo support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Thornlord tanks and deals spike damage.", backline: "Echo unit generates Charged Echoes.", support: "Eggs or Echo units stay mid-floor for safety." },
+    sequencing: { turn1: "Thornlord top.", turn2: "Place Echo backliner.", turn3: "Start generating Charged Echoes.", ongoing: "Maintain Regen and Echo triggers." },
+    draftPriorities: { units: ["Kinhost Vessel","Echo units","Eggs"], spells: ["Echo generation","Regen","Damage"], upgrades: ["+HP","Echo boosts","Holdover Regen"], artifacts: ["Charged Echo scaling","Egg hatching"] },
+    whyItWorks: "Thornlord tanks everything while Echo triggers add scaling, utility, and consistency.",
+    tags: ["Thorns","Echo","Regen","Hybrid"]
+  },
+
+  /* --------------------------------------------------------
+     AWOKEN — BRISTLING (26–30)
+  -------------------------------------------------------- */
+  {
+    id: "awoken_bristling_hellhorned",
+    primary: "Awoken", pathId: "bristling", secondary: "Hellhorned",
+    title: "Bristling Spikes + Hellhorned Rage Backline",
+    meta: "Bristling provides a spike wall while Hellhorned DPS scales Rage safely behind it.",
+    floorPlan: { top: "Bristling frontline, Hellhorned DPS behind.", mid: "Optional Regen or Thorn support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Bristling absorbs hits and deals spike damage.", backline: "Hellhorned DPS scales Rage safely.", support: "Regen units keep Bristling alive." },
+    sequencing: { turn1: "Bristling top.", turn2: "Place Hellhorned DPS.", turn3: "Start stacking Regen and Rage.", ongoing: "Maintain sustain and Rage scaling." },
+    draftPriorities: { units: ["Animus of Will","Shattered Shell","Steelworker"], spells: ["Regen","Spikes","Rage"], upgrades: ["Multistrike","+HP","Holdover Regen"], artifacts: ["Spikes scaling","Rage boosts"] },
+    whyItWorks: "Bristling tanks everything while Hellhorned DPS becomes a boss-killing machine.",
+    tags: ["Spikes","Rage","Regen","Frontline"]
+  },
+  {
+    id: "awoken_bristling_stygian",
+    primary: "Awoken", pathId: "bristling", secondary: "Stygian",
+    title: "Bristling Spikes + Frostbite Incant",
+    meta: "Bristling tanks while Stygian Incant units scale spell damage and Frostbite.",
+    floorPlan: { top: "Bristling frontline, Stygian Incant unit behind.", mid: "Spell weakness support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Bristling absorbs hits and deals spike damage.", backline: "Incant unit scales with spells.", support: "Spell weakness units amplify damage." },
+    sequencing: { turn1: "Bristling top.", turn2: "Place Incant unit.", turn3: "Begin spell cycling.", ongoing: "Maintain Regen and Incant triggers." },
+    draftPriorities: { units: ["Sirens","Spell Weakness units","Incant units"], spells: ["Cheap spells","Frostbite","Regen"], upgrades: ["Magic Power","Holdover","+HP"], artifacts: ["Incant triggers","Frostbite scaling"] },
+    whyItWorks: "Bristling handles tanking while Incant units scale into unstoppable spell engines.",
+    tags: ["Spikes","Incant","Frostbite","Scaling"]
+  },
+  {
+    id: "awoken_bristling_umbra",
+    primary: "Awoken", pathId: "bristling", secondary: "Umbra",
+    title: "Bristling Spikes + Morsel Sustain",
+    meta: "Bristling tanks while Umbra provides Morsel-fed scaling and survivability.",
+    floorPlan: { top: "Bristling frontline, Umbra feeder behind.", mid: "Morsel Maker.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Bristling tanks and deals spike damage.", backline: "Feeder generates Morsels safely.", support: "Morsel Maker stays mid-floor to avoid sweep." },
+    sequencing: { turn1: "Bristling top.", turn2: "Place feeder.", turn3: "Start generating Morsels.", ongoing: "Maintain Regen and Morsel scaling." },
+    draftPriorities: { units: ["Morsel Maker","Jeweler","Gorge units"], spells: ["Damage Shield","Stat Morsels","Regen"], upgrades: ["+HP","Damage Shield","Multistrike"], artifacts: ["Morsel generation","Damage Shield scaling"] },
+    whyItWorks: "Bristling tanks everything while Morsels turn your backliner into a scaling powerhouse.",
+    tags: ["Spikes","Morsels","Regen","Scaling"]
+  },
+  {
+    id: "awoken_bristling_melting",
+    primary: "Awoken", pathId: "bristling", secondary: "Melting",
+    title: "Bristling Spikes + Reform Burst",
+    meta: "Bristling tanks while Melting units deliver burst DPS through Reform loops.",
+    floorPlan: { top: "Bristling frontline, Melting DPS behind.", mid: "Reform engine.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Bristling tanks and deals spike damage.", backline: "Melting unit deals burst damage but needs Reform.", support: "Reform units stay mid-floor for safety." },
+    sequencing: { turn1: "Bristling top.", turn2: "Place Melting DPS.", turn3: "Start Reform cycle.", ongoing: "Maintain Regen and Reform loops." },
+    draftPriorities: { units: ["Draft","Wickless Baron","Bounty Stalker"], spells: ["Reform","Burnout","Regen"], upgrades: ["Burnout extension","Multistrike","+HP"], artifacts: ["Reform boosts","Burnout scaling"] },
+    whyItWorks: "Bristling tanks indefinitely while Melting units deliver explosive damage every Reform cycle.",
+    tags: ["Spikes","Reform","Burnout","Burst"]
+  },
+  {
+    id: "awoken_bristling_wurmkin",
+    primary: "Awoken", pathId: "bristling", secondary: "Wurmkin",
+    title: "Bristling Spikes + Echo Utility",
+    meta: "Bristling tanks while Wurmkin Echo units provide Charged Echoes and utility.",
+    floorPlan: { top: "Bristling frontline, Echo unit behind.", mid: "Egg or Echo support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Bristling tanks and deals spike damage.", backline: "Echo unit generates Charged Echoes.", support: "Eggs or Echo units stay mid-floor for safety." },
+    sequencing: { turn1: "Bristling top.", turn2: "Place Echo backliner.", turn3: "Start generating Charged Echoes.", ongoing: "Maintain Regen and Echo triggers." },
+    draftPriorities: { units: ["Kinhost Vessel","Echo units","Eggs"], spells: ["Echo generation","Regen","Damage"], upgrades: ["+HP","Echo boosts","Holdover Regen"], artifacts: ["Charged Echo scaling","Egg hatching"] },
+    whyItWorks: "Bristling tanks everything while Echo triggers add scaling, utility, and consistency.",
+    tags: ["Spikes","Echo","Regen","Hybrid"]
+  },
+
+  /* --------------------------------------------------------
+     STYGIAN — TETHYS (31–35)
+  -------------------------------------------------------- */
+  {
+    id: "stygian_tethys_hellhorned",
+    primary: "Stygian", pathId: "tethys", secondary: "Hellhorned",
+    title: "Tethys Drain + Hellhorned Rage Backline",
+    meta: "Tethys drains enemy stats to power up your units while Hellhorned DPS scales Rage for lethal finishing power.",
+    floorPlan: { top: "Tethys tank frontline, Hellhorned DPS behind.", mid: "Incant support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Tethys tank drains enemy attack and grows stronger each hit.", backline: "Hellhorned DPS scales Rage safely behind the tank.", support: "Incant units scale with spells mid-floor." },
+    sequencing: { turn1: "Place Tethys tank top floor.", turn2: "Place Hellhorned DPS behind.", turn3: "Start stacking Rage and Tethys drain.", ongoing: "Cycle spells for Incant triggers; maintain Rage and drain stacks." },
+    draftPriorities: { units: ["Sirens","Animus of Will","Steelworker"], spells: ["Frostbite","Cheap spells","Armor"], upgrades: ["Magic Power","Multistrike","+HP"], artifacts: ["Tethys drain scaling","Rage boosts"] },
+    whyItWorks: "Tethys weakens enemies while Hellhorned Rage converts that pressure into massive boss damage.",
+    tags: ["Tethys","Drain","Rage","Hybrid"]
+  },
+  {
+    id: "stygian_tethys_awoken",
+    primary: "Stygian", pathId: "tethys", secondary: "Awoken",
+    title: "Tethys Drain + Awoken Regen Sustain",
+    meta: "Tethys drains enemy stats while Awoken provides Regen sustain and a durable frontline.",
+    floorPlan: { top: "Awoken tank frontline, Tethys unit behind.", mid: "Incant support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Awoken tank absorbs hits and stays alive with Regen.", backline: "Tethys unit drains enemy stats and scales safely.", support: "Incant units scale with spells mid-floor." },
+    sequencing: { turn1: "Awoken tank top floor.", turn2: "Place Tethys unit behind.", turn3: "Start stacking Regen and drain.", ongoing: "Cycle spells for Incant triggers; maintain Regen and drain stacks." },
+    draftPriorities: { units: ["Awoken Hollow","Sirens","Shattered Shell"], spells: ["Regen","Frostbite","Cheap spells"], upgrades: ["Magic Power","Holdover Regen","+HP"], artifacts: ["Tethys drain scaling","Regen boosts"] },
+    whyItWorks: "Awoken tanks indefinitely while Tethys drain weakens enemies turn after turn, making every wave easier.",
+    tags: ["Tethys","Drain","Regen","Frontline"]
+  },
+  {
+    id: "stygian_tethys_umbra",
+    primary: "Stygian", pathId: "tethys", secondary: "Umbra",
+    title: "Tethys Drain + Morsel Sustain",
+    meta: "Tethys drains enemy stats while Umbra provides Morsel-fed survivability and scaling.",
+    floorPlan: { top: "Umbra tank frontline, Tethys unit behind.", mid: "Morsel Maker.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Umbra tank benefits from Morsel stats and damage shields.", backline: "Tethys unit drains enemy stats safely.", support: "Morsel Maker stays mid-floor to avoid sweep." },
+    sequencing: { turn1: "Umbra tank top floor.", turn2: "Place Tethys unit behind.", turn3: "Start generating Morsels.", ongoing: "Cycle spells for Tethys and Incant triggers; feed Morsels." },
+    draftPriorities: { units: ["Morsel Maker","Jeweler","Sirens"], spells: ["Damage Shield","Frostbite","Cheap spells"], upgrades: ["Magic Power","Damage Shield","+HP"], artifacts: ["Morsel generation","Tethys drain scaling"] },
+    whyItWorks: "Morsels keep the frontline durable while Tethys drain systematically guts enemy wave damage.",
+    tags: ["Tethys","Drain","Morsels","Scaling"]
+  },
+  {
+    id: "stygian_tethys_melting",
+    primary: "Stygian", pathId: "tethys", secondary: "Melting",
+    title: "Tethys Drain + Reform Burst",
+    meta: "Tethys drains enemy stats while Melting units deliver burst DPS through Reform loops.",
+    floorPlan: { top: "Tank frontline, Tethys unit behind.", mid: "Reform engine.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Tank absorbs hits while Tethys unit applies drain.", backline: "Melting DPS stays mid-floor for safety.", support: "Reform units stay bottom for consistent cycling." },
+    sequencing: { turn1: "Place tank top.", turn2: "Place Tethys unit behind.", turn3: "Start Reform cycle.", ongoing: "Cycle spells for Tethys drain and Reform." },
+    draftPriorities: { units: ["Draft","Wickless Baron","Bounty Stalker"], spells: ["Reform","Frostbite","Cheap spells"], upgrades: ["Burnout extension","Magic Power","+HP"], artifacts: ["Reform boosts","Tethys drain scaling"] },
+    whyItWorks: "Tethys drain whittles down enemy strength while Reform units burst them before they reach the top.",
+    tags: ["Tethys","Drain","Reform","Hybrid"]
+  },
+  {
+    id: "stygian_tethys_wurmkin",
+    primary: "Stygian", pathId: "tethys", secondary: "Wurmkin",
+    title: "Tethys Drain + Echo Utility",
+    meta: "Tethys drains enemy stats while Wurmkin Echo units provide Charged Echoes and utility.",
+    floorPlan: { top: "Tank frontline, Tethys unit behind.", mid: "Echo unit or Egg.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Tank absorbs hits while Tethys unit applies drain.", backline: "Echo unit generates Charged Echoes.", support: "Eggs or Echo units stay mid-floor for safety." },
+    sequencing: { turn1: "Place tank top.", turn2: "Place Tethys unit behind.", turn3: "Start generating Charged Echoes.", ongoing: "Cycle spells for Tethys drain and Echo triggers." },
+    draftPriorities: { units: ["Kinhost Vessel","Echo units","Eggs"], spells: ["Echo generation","Frostbite","Cheap spells"], upgrades: ["Magic Power","Echo boosts","+HP"], artifacts: ["Charged Echo scaling","Tethys drain scaling"] },
+    whyItWorks: "Echo triggers add consistency while Tethys drain steadily strips enemy power before it can threaten your pyre.",
+    tags: ["Tethys","Drain","Echo","Hybrid"]
+  },
+
+  /* --------------------------------------------------------
+     STYGIAN — FROSTBITE (36–40)
+  -------------------------------------------------------- */
+  {
+    id: "stygian_frostbite_hellhorned",
+    primary: "Stygian", pathId: "frostbite", secondary: "Hellhorned",
+    title: "Frostbite Wall + Hellhorned Rage Backline",
+    meta: "Frostbite stacks waves while Hellhorned DPS handles bosses with Rage scaling.",
+    floorPlan: { top: "Frostbite tank frontline, Hellhorned DPS behind.", mid: "Incant support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Frostbite tank absorbs hits and applies Frostbite.", backline: "Hellhorned DPS scales Rage safely.", support: "Incant units scale with spells." },
+    sequencing: { turn1: "Place Frostbite tank top.", turn2: "Place Hellhorned DPS.", turn3: "Start stacking Frostbite and Rage.", ongoing: "Cycle spells for Incant triggers." },
+    draftPriorities: { units: ["Sirens","Animus of Will","Steelworker"], spells: ["Frostbite","Cheap spells","Armor"], upgrades: ["Magic Power","Multistrike","+HP"], artifacts: ["Frostbite scaling","Rage boosts"] },
+    whyItWorks: "Frostbite melts waves while Hellhorned DPS crushes bosses, creating a balanced hybrid engine.",
+    tags: ["Frostbite","Rage","Incant","Hybrid"]
+  },
+  {
+    id: "stygian_frostbite_awoken",
+    primary: "Stygian", pathId: "frostbite", secondary: "Awoken",
+    title: "Frostbite Wall + Awoken Regen Sustain",
+    meta: "Frostbite stacks waves while Awoken provides a durable Regen tank.",
+    floorPlan: { top: "Awoken tank frontline, Frostbite unit behind.", mid: "Incant support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Awoken tank absorbs hits and stays alive with Regen.", backline: "Frostbite unit applies Frostbite safely.", support: "Incant units scale with spells." },
+    sequencing: { turn1: "Awoken tank top.", turn2: "Place Frostbite unit.", turn3: "Start stacking Regen and Frostbite.", ongoing: "Cycle spells for Incant triggers." },
+    draftPriorities: { units: ["Awoken Hollow","Sirens","Shattered Shell"], spells: ["Regen","Frostbite","Cheap spells"], upgrades: ["Magic Power","Holdover Regen","+HP"], artifacts: ["Frostbite scaling","Regen boosts"] },
+    whyItWorks: "Awoken tanks indefinitely while Frostbite and Incant units melt waves before they climb.",
+    tags: ["Frostbite","Regen","Incant","Frontline"]
+  },
+  {
+    id: "stygian_frostbite_umbra",
+    primary: "Stygian", pathId: "frostbite", secondary: "Umbra",
+    title: "Frostbite Wall + Morsel Sustain",
+    meta: "Frostbite stacks waves while Umbra provides Morsel-fed survivability and scaling.",
+    floorPlan: { top: "Umbra tank frontline, Frostbite unit behind.", mid: "Morsel Maker.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Umbra tank benefits from Morsel stats and damage shields.", backline: "Frostbite unit applies Frostbite safely.", support: "Morsel Maker stays mid-floor to avoid sweep." },
+    sequencing: { turn1: "Umbra tank top.", turn2: "Place Frostbite unit.", turn3: "Start generating Morsels.", ongoing: "Cycle spells for Frostbite and Incant triggers." },
+    draftPriorities: { units: ["Morsel Maker","Jeweler","Sirens"], spells: ["Damage Shield","Frostbite","Cheap spells"], upgrades: ["Magic Power","Damage Shield","+HP"], artifacts: ["Morsel generation","Frostbite scaling"] },
+    whyItWorks: "Morsels keep your frontline alive while Frostbite stacks waves into oblivion.",
+    tags: ["Frostbite","Morsels","Damage Shield","Scaling"]
+  },
+  {
+    id: "stygian_frostbite_melting",
+    primary: "Stygian", pathId: "frostbite", secondary: "Melting",
+    title: "Frostbite Wall + Reform Burst",
+    meta: "Frostbite stacks waves while Melting units deliver burst DPS through Reform loops.",
+    floorPlan: { top: "Tank frontline, Frostbite unit behind.", mid: "Reform engine.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Tank absorbs hits while Frostbite unit applies stacks.", backline: "Melting DPS stays mid-floor for safety.", support: "Reform units stay bottom for consistent cycling." },
+    sequencing: { turn1: "Place tank top.", turn2: "Place Frostbite unit.", turn3: "Start Reform cycle.", ongoing: "Cycle spells for Frostbite and Reform." },
+    draftPriorities: { units: ["Draft","Wickless Baron","Bounty Stalker"], spells: ["Reform","Frostbite","Cheap spells"], upgrades: ["Burnout extension","Magic Power","+HP"], artifacts: ["Reform boosts","Frostbite scaling"] },
+    whyItWorks: "Frostbite handles waves while Melting units deliver explosive burst damage every Reform cycle.",
+    tags: ["Frostbite","Reform","Burst","Hybrid"]
+  },
+  {
+    id: "stygian_frostbite_wurmkin",
+    primary: "Stygian", pathId: "frostbite", secondary: "Wurmkin",
+    title: "Frostbite Wall + Echo Utility",
+    meta: "Frostbite stacks waves while Wurmkin Echo units provide Charged Echoes and utility.",
+    floorPlan: { top: "Tank frontline, Frostbite unit behind.", mid: "Echo unit or Egg.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Tank absorbs hits while Frostbite unit applies stacks.", backline: "Echo unit generates Charged Echoes.", support: "Eggs or Echo units stay mid-floor for safety." },
+    sequencing: { turn1: "Place tank top.", turn2: "Place Frostbite unit.", turn3: "Start generating Charged Echoes.", ongoing: "Cycle spells for Frostbite and Echo triggers." },
+    draftPriorities: { units: ["Kinhost Vessel","Echo units","Eggs"], spells: ["Echo generation","Frostbite","Cheap spells"], upgrades: ["Magic Power","Echo boosts","+HP"], artifacts: ["Charged Echo scaling","Frostbite scaling"] },
+    whyItWorks: "Echo triggers add consistency and scaling while Frostbite melts waves before they climb.",
+    tags: ["Frostbite","Echo","Incant","Hybrid"]
+  },
+
+  /* --------------------------------------------------------
+     STYGIAN — INCANT (41–45)
+  -------------------------------------------------------- */
+  {
+    id: "stygian_incant_hellhorned",
+    primary: "Stygian", pathId: "incant", secondary: "Hellhorned",
+    title: "Incant Engine + Hellhorned Rage Backline",
+    meta: "Incant units scale spell damage while Hellhorned DPS provides a Rage-fueled finisher.",
+    floorPlan: { top: "Incant unit behind Hellhorned tank.", mid: "Spell weakness support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Hellhorned tank absorbs hits and scales Rage.", backline: "Incant unit scales with every spell played.", support: "Spell weakness units amplify damage." },
+    sequencing: { turn1: "Place Hellhorned tank top.", turn2: "Place Incant unit behind.", turn3: "Begin spell cycling.", ongoing: "Maintain Rage and Incant triggers." },
+    draftPriorities: { units: ["Sirens","Animus of Will","Steelworker"], spells: ["Cheap spells","Damage","Armor"], upgrades: ["Magic Power","Holdover","Multistrike"], artifacts: ["Incant triggers","Rage boosts"] },
+    whyItWorks: "Incant units scale into spell engines while Hellhorned DPS crushes bosses with Rage.",
+    tags: ["Incant","Rage","Spell Weakness","Hybrid"]
+  },
+  {
+    id: "stygian_incant_awoken",
+    primary: "Stygian", pathId: "incant", secondary: "Awoken",
+    title: "Incant Engine + Awoken Regen Wall",
+    meta: "Incant units scale spell damage while Awoken provides a durable Regen tank.",
+    floorPlan: { top: "Awoken tank frontline, Incant unit behind.", mid: "Spell weakness support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Awoken tank absorbs hits and stays alive with Regen.", backline: "Incant unit scales with spells.", support: "Spell weakness units amplify damage." },
+    sequencing: { turn1: "Awoken tank top.", turn2: "Place Incant unit.", turn3: "Start stacking Regen and Incant triggers.", ongoing: "Cycle cheap spells for scaling." },
+    draftPriorities: { units: ["Awoken Hollow","Sirens","Shattered Shell"], spells: ["Regen","Cheap spells","Damage"], upgrades: ["Magic Power","Holdover Regen","+HP"], artifacts: ["Incant triggers","Regen boosts"] },
+    whyItWorks: "Awoken tanks indefinitely while Incant units scale into unstoppable spell engines.",
+    tags: ["Incant","Regen","Scaling","Frontline"]
+  },
+  {
+    id: "stygian_incant_umbra",
+    primary: "Stygian", pathId: "incant", secondary: "Umbra",
+    title: "Incant Engine + Morsel Sustain",
+    meta: "Incant units scale spell damage while Umbra provides Morsel-fed survivability and utility.",
+    floorPlan: { top: "Umbra tank frontline, Incant unit behind.", mid: "Morsel Maker.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Umbra tank benefits from Morsel stats and damage shields.", backline: "Incant unit scales with spells.", support: "Morsel Maker stays mid-floor to avoid sweep." },
+    sequencing: { turn1: "Umbra tank top.", turn2: "Place Incant unit.", turn3: "Start generating Morsels.", ongoing: "Cycle spells for Incant triggers." },
+    draftPriorities: { units: ["Morsel Maker","Jeweler","Sirens"], spells: ["Damage Shield","Cheap spells","Damage"], upgrades: ["Magic Power","Damage Shield","+HP"], artifacts: ["Morsel generation","Incant triggers"] },
+    whyItWorks: "Morsels keep your frontline alive while Incant units scale into massive spell engines.",
+    tags: ["Incant","Morsels","Damage Shield","Scaling"]
+  },
+  {
+    id: "stygian_incant_melting",
+    primary: "Stygian", pathId: "incant", secondary: "Melting",
+    title: "Incant Engine + Reform Burst",
+    meta: "Incant units scale spell damage while Melting units deliver burst DPS through Reform loops.",
+    floorPlan: { top: "Tank frontline, Incant unit behind.", mid: "Reform engine.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Tank absorbs hits while Incant unit scales.", backline: "Melting DPS stays mid-floor for safety.", support: "Reform units stay bottom for consistent cycling." },
+    sequencing: { turn1: "Place tank top.", turn2: "Place Incant unit.", turn3: "Start Reform cycle.", ongoing: "Cycle spells for Incant and Reform." },
+    draftPriorities: { units: ["Draft","Wickless Baron","Bounty Stalker"], spells: ["Reform","Cheap spells","Damage"], upgrades: ["Burnout extension","Magic Power","+HP"], artifacts: ["Reform boosts","Incant triggers"] },
+    whyItWorks: "Incant units scale spell damage while Melting units deliver explosive burst DPS every Reform cycle.",
+    tags: ["Incant","Reform","Burst","Hybrid"]
+  },
+  {
+    id: "stygian_incant_wurmkin",
+    primary: "Stygian", pathId: "incant", secondary: "Wurmkin",
+    title: "Incant Engine + Echo Utility",
+    meta: "Incant units scale spell damage while Wurmkin Echo units provide Charged Echoes and utility.",
+    floorPlan: { top: "Tank frontline, Incant unit behind.", mid: "Echo unit or Egg.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Tank absorbs hits while Incant unit scales.", backline: "Echo unit generates Charged Echoes.", support: "Eggs or Echo units stay mid-floor for safety." },
+    sequencing: { turn1: "Place tank top.", turn2: "Place Incant unit.", turn3: "Start generating Charged Echoes.", ongoing: "Cycle spells for Incant and Echo triggers." },
+    draftPriorities: { units: ["Kinhost Vessel","Echo units","Eggs"], spells: ["Echo generation","Cheap spells","Damage"], upgrades: ["Magic Power","Echo boosts","+HP"], artifacts: ["Charged Echo scaling","Incant triggers"] },
+    whyItWorks: "Echo triggers add consistency and scaling while Incant units become unstoppable spell engines.",
+    tags: ["Incant","Echo","Scaling","Hybrid"]
+  },
+
+  /* --------------------------------------------------------
+     UMBRA — PENUMBRA (46–50)
+  -------------------------------------------------------- */
+  {
+    id: "umbra_penumbra_hellhorned",
+    primary: "Umbra", pathId: "penumbra", secondary: "Hellhorned",
+    title: "Penumbra Gorge + Hellhorned Rage Backline",
+    meta: "Penumbra tanks and gorges while Hellhorned DPS scales Rage for massive finishing power.",
+    floorPlan: { top: "Penumbra frontline, Hellhorned DPS behind.", mid: "Morsel Maker or Jeweler.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Penumbra benefits from Gorge triggers and Morsel stats.", backline: "Hellhorned DPS scales Rage safely.", support: "Morsel Maker stays mid-floor to avoid sweep." },
+    sequencing: { turn1: "Penumbra top.", turn2: "Place Hellhorned DPS.", turn3: "Start generating Morsels.", ongoing: "Maintain Rage and Gorge scaling." },
+    draftPriorities: { units: ["Morsel Maker","Steelworker","Animus of Will"], spells: ["Damage Shield","Stat Morsels","Rage"], upgrades: ["Multistrike","+HP","Damage Shield"], artifacts: ["Morsel generation","Rage boosts"] },
+    whyItWorks: "Penumbra becomes a scaling tank while Hellhorned DPS delivers the finishing blows.",
+    tags: ["Gorge","Rage","Morsels","Scaling"]
+  },
+  {
+    id: "umbra_penumbra_awoken",
+    primary: "Umbra", pathId: "penumbra", secondary: "Awoken",
+    title: "Penumbra Gorge + Awoken Regen Wall",
+    meta: "Penumbra scales through Gorge while Awoken provides Regen sustain and stability.",
+    floorPlan: { top: "Penumbra frontline, Awoken healer behind.", mid: "Morsel Maker.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Penumbra benefits from Morsel stats and Regen.", backline: "Awoken healer keeps Penumbra alive.", support: "Morsel Maker stays mid-floor for safety." },
+    sequencing: { turn1: "Penumbra top.", turn2: "Place Awoken healer.", turn3: "Start generating Morsels and Regen.", ongoing: "Maintain sustain and Gorge scaling." },
+    draftPriorities: { units: ["Awoken Hollow","Morsel Maker","Shattered Shell"], spells: ["Regen","Damage Shield","Stat Morsels"], upgrades: ["+HP","Holdover Regen","Damage Shield"], artifacts: ["Regen boosts","Morsel generation"] },
+    whyItWorks: "Penumbra becomes nearly unkillable with Regen and Morsels while scaling into a late-game monster.",
+    tags: ["Gorge","Regen","Morsels","Frontline"]
+  },
+  {
+    id: "umbra_penumbra_stygian",
+    primary: "Umbra", pathId: "penumbra", secondary: "Stygian",
+    title: "Penumbra Gorge + Frostbite Incant",
+    meta: "Penumbra tanks while Stygian Incant units scale spell damage and Frostbite.",
+    floorPlan: { top: "Penumbra frontline, Stygian Incant unit behind.", mid: "Morsel Maker.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Penumbra benefits from Morsel stats and Gorge.", backline: "Incant unit scales with spells.", support: "Morsel Maker stays mid-floor to avoid sweep." },
+    sequencing: { turn1: "Penumbra top.", turn2: "Place Incant unit.", turn3: "Start generating Morsels.", ongoing: "Cycle spells for Incant triggers." },
+    draftPriorities: { units: ["Sirens","Morsel Maker","Spell Weakness units"], spells: ["Cheap spells","Frostbite","Damage Shield"], upgrades: ["Magic Power","Damage Shield","+HP"], artifacts: ["Incant triggers","Morsel generation"] },
+    whyItWorks: "Penumbra tanks everything while Incant units scale into massive spell engines.",
+    tags: ["Gorge","Incant","Frostbite","Scaling"]
+  },
+  {
+    id: "umbra_penumbra_melting",
+    primary: "Umbra", pathId: "penumbra", secondary: "Melting",
+    title: "Penumbra Gorge + Reform Burst",
+    meta: "Penumbra tanks while Melting units deliver burst DPS through Reform loops.",
+    floorPlan: { top: "Penumbra frontline, Melting DPS behind.", mid: "Reform engine.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Penumbra benefits from Morsel stats and Gorge.", backline: "Melting DPS deals burst damage but needs Reform.", support: "Reform units stay mid-floor for safety." },
+    sequencing: { turn1: "Penumbra top.", turn2: "Place Melting DPS.", turn3: "Start Reform cycle.", ongoing: "Maintain Gorge and Reform loops." },
+    draftPriorities: { units: ["Draft","Wickless Baron","Bounty Stalker"], spells: ["Reform","Damage Shield","Stat Morsels"], upgrades: ["Burnout extension","+HP","Damage Shield"], artifacts: ["Reform boosts","Morsel generation"] },
+    whyItWorks: "Penumbra tanks indefinitely while Melting units deliver explosive burst DPS every Reform cycle.",
+    tags: ["Gorge","Reform","Burst","Hybrid"]
+  },
+  {
+    id: "umbra_penumbra_wurmkin",
+    primary: "Umbra", pathId: "penumbra", secondary: "Wurmkin",
+    title: "Penumbra Gorge + Echo Utility",
+    meta: "Penumbra tanks while Wurmkin Echo units provide Charged Echoes and utility.",
+    floorPlan: { top: "Penumbra frontline, Echo unit behind.", mid: "Egg or Echo support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Penumbra benefits from Morsel stats and Gorge.", backline: "Echo unit generates Charged Echoes.", support: "Eggs or Echo units stay mid-floor for safety." },
+    sequencing: { turn1: "Penumbra top.", turn2: "Place Echo backliner.", turn3: "Start generating Charged Echoes.", ongoing: "Maintain Gorge and Echo triggers." },
+    draftPriorities: { units: ["Kinhost Vessel","Echo units","Eggs"], spells: ["Echo generation","Damage Shield","Stat Morsels"], upgrades: ["+HP","Echo boosts","Damage Shield"], artifacts: ["Charged Echo scaling","Morsel generation"] },
+    whyItWorks: "Echo triggers add consistency and scaling while Penumbra becomes an unstoppable Gorge tank.",
+    tags: ["Gorge","Echo","Morsels","Scaling"]
+  },
+
+  /* --------------------------------------------------------
+     UMBRA — GORGE (51–55)
+  -------------------------------------------------------- */
+  {
+    id: "umbra_gorge_hellhorned",
+    primary: "Umbra", pathId: "gorge", secondary: "Hellhorned",
+    title: "Gorge Tank + Hellhorned Rage Backline",
+    meta: "A Gorge tank scales through Morsels while Hellhorned DPS provides Rage-fueled finishing power.",
+    floorPlan: { top: "Gorge tank frontline, Hellhorned DPS behind.", mid: "Morsel Maker or Jeweler.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Gorge tank benefits from Morsel stats and damage shields.", backline: "Hellhorned DPS scales Rage safely.", support: "Morsel Maker stays mid-floor to avoid sweep." },
+    sequencing: { turn1: "Place Gorge tank top.", turn2: "Place Hellhorned DPS.", turn3: "Start generating Morsels.", ongoing: "Maintain Rage and Gorge scaling." },
+    draftPriorities: { units: ["Morsel Maker","Steelworker","Animus of Will"], spells: ["Damage Shield","Stat Morsels","Rage"], upgrades: ["Multistrike","+HP","Damage Shield"], artifacts: ["Morsel generation","Rage boosts"] },
+    whyItWorks: "Gorge scaling creates an unstoppable tank while Hellhorned DPS handles bosses with Rage.",
+    tags: ["Gorge","Rage","Morsels","Scaling"]
+  },
+  {
+    id: "umbra_gorge_awoken",
+    primary: "Umbra", pathId: "gorge", secondary: "Awoken",
+    title: "Gorge Tank + Awoken Regen Sustain",
+    meta: "A Gorge tank scales through Morsels while Awoken provides Regen sustain and stability.",
+    floorPlan: { top: "Gorge tank frontline, Awoken healer behind.", mid: "Morsel Maker.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Gorge tank benefits from Morsel stats and Regen.", backline: "Awoken healer keeps the tank alive.", support: "Morsel Maker stays mid-floor for safety." },
+    sequencing: { turn1: "Place Gorge tank top.", turn2: "Place Awoken healer.", turn3: "Start generating Morsels and Regen.", ongoing: "Maintain sustain and Gorge scaling." },
+    draftPriorities: { units: ["Awoken Hollow","Morsel Maker","Shattered Shell"], spells: ["Regen","Damage Shield","Stat Morsels"], upgrades: ["+HP","Holdover Regen","Damage Shield"], artifacts: ["Regen boosts","Morsel generation"] },
+    whyItWorks: "Regen and Morsels together create a tank that becomes nearly unkillable while scaling damage.",
+    tags: ["Gorge","Regen","Morsels","Frontline"]
+  },
+  {
+    id: "umbra_gorge_stygian",
+    primary: "Umbra", pathId: "gorge", secondary: "Stygian",
+    title: "Gorge Tank + Frostbite Incant",
+    meta: "A Gorge tank scales through Morsels while Stygian Incant units scale spell damage and Frostbite.",
+    floorPlan: { top: "Gorge tank frontline, Stygian Incant unit behind.", mid: "Morsel Maker.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Gorge tank benefits from Morsel stats and damage shields.", backline: "Incant unit scales with spells.", support: "Morsel Maker stays mid-floor to avoid sweep." },
+    sequencing: { turn1: "Place Gorge tank top.", turn2: "Place Incant unit.", turn3: "Start generating Morsels.", ongoing: "Cycle spells for Incant triggers." },
+    draftPriorities: { units: ["Sirens","Morsel Maker","Spell Weakness units"], spells: ["Cheap spells","Frostbite","Damage Shield"], upgrades: ["Magic Power","Damage Shield","+HP"], artifacts: ["Incant triggers","Morsel generation"] },
+    whyItWorks: "Gorge scaling creates a durable frontline while Incant units scale into massive spell engines.",
+    tags: ["Gorge","Incant","Frostbite","Scaling"]
+  },
+  {
+    id: "umbra_gorge_melting",
+    primary: "Umbra", pathId: "gorge", secondary: "Melting",
+    title: "Gorge Tank + Reform Burst",
+    meta: "A Gorge tank scales through Morsels while Melting units deliver burst DPS through Reform loops.",
+    floorPlan: { top: "Gorge tank frontline, Melting DPS behind.", mid: "Reform engine.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Gorge tank benefits from Morsel stats and damage shields.", backline: "Melting DPS deals burst damage but needs Reform.", support: "Reform units stay mid-floor for safety." },
+    sequencing: { turn1: "Place Gorge tank top.", turn2: "Place Melting DPS.", turn3: "Start Reform cycle.", ongoing: "Maintain Gorge and Reform loops." },
+    draftPriorities: { units: ["Draft","Wickless Baron","Bounty Stalker"], spells: ["Reform","Damage Shield","Stat Morsels"], upgrades: ["Burnout extension","+HP","Damage Shield"], artifacts: ["Reform boosts","Morsel generation"] },
+    whyItWorks: "Gorge scaling creates a durable frontline while Melting units deliver explosive burst DPS every Reform cycle.",
+    tags: ["Gorge","Reform","Burst","Hybrid"]
+  },
+  {
+    id: "umbra_gorge_wurmkin",
+    primary: "Umbra", pathId: "gorge", secondary: "Wurmkin",
+    title: "Gorge Tank + Echo Utility",
+    meta: "A Gorge tank scales through Morsels while Wurmkin Echo units provide Charged Echoes and utility.",
+    floorPlan: { top: "Gorge tank frontline, Echo unit behind.", mid: "Egg or Echo support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Gorge tank benefits from Morsel stats and damage shields.", backline: "Echo unit generates Charged Echoes.", support: "Eggs or Echo units stay mid-floor for safety." },
+    sequencing: { turn1: "Place Gorge tank top.", turn2: "Place Echo backliner.", turn3: "Start generating Charged Echoes.", ongoing: "Maintain Gorge and Echo triggers." },
+    draftPriorities: { units: ["Kinhost Vessel","Echo units","Eggs"], spells: ["Echo generation","Damage Shield","Stat Morsels"], upgrades: ["+HP","Echo boosts","Damage Shield"], artifacts: ["Charged Echo scaling","Morsel generation"] },
+    whyItWorks: "Echo triggers add consistency and scaling while the Gorge tank becomes an unstoppable frontline.",
+    tags: ["Gorge","Echo","Morsels","Scaling"]
+  },
+
+  /* --------------------------------------------------------
+     UMBRA — MORSELMASTER (56–60)
+  -------------------------------------------------------- */
+  {
+    id: "umbra_morselmaster_hellhorned",
+    primary: "Umbra", pathId: "morselmaster", secondary: "Hellhorned",
+    title: "Morselmaster Engine + Hellhorned Rage Backline",
+    meta: "Morselmaster duplicates Morsels for rapid scaling while Hellhorned DPS provides Rage-fueled finishing power.",
+    floorPlan: { top: "Tank frontline, Hellhorned DPS behind.", mid: "Morselmaster + Morsel Maker.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Tank absorbs hits and benefits from Morsel stats.", backline: "Hellhorned DPS scales Rage safely.", support: "Morselmaster duplicates Morsels for rapid scaling." },
+    sequencing: { turn1: "Place tank top.", turn2: "Place Hellhorned DPS.", turn3: "Deploy Morselmaster + Morsel Maker.", ongoing: "Feed DPS with duplicated Morsels." },
+    draftPriorities: { units: ["Morsel Maker","Steelworker","Animus of Will"], spells: ["Damage Shield","Stat Morsels","Rage"], upgrades: ["Multistrike","+HP","Damage Shield"], artifacts: ["Morsel generation","Rage boosts"] },
+    whyItWorks: "Morselmaster accelerates scaling while Hellhorned DPS converts that scaling into lethal damage.",
+    tags: ["Morsels","Rage","Scaling","Hybrid"]
+  },
+  {
+    id: "umbra_morselmaster_awoken",
+    primary: "Umbra", pathId: "morselmaster", secondary: "Awoken",
+    title: "Morselmaster Engine + Awoken Regen Sustain",
+    meta: "Morselmaster duplicates Morsels for scaling while Awoken provides Regen sustain and stability.",
+    floorPlan: { top: "Awoken tank frontline, DPS behind.", mid: "Morselmaster + Morsel Maker.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Awoken tank absorbs hits and stays alive with Regen.", backline: "DPS benefits from duplicated Morsels.", support: "Morselmaster stays mid-floor to avoid sweep." },
+    sequencing: { turn1: "Place Awoken tank top.", turn2: "Place DPS behind.", turn3: "Deploy Morselmaster + Morsel Maker.", ongoing: "Feed DPS with duplicated Morsels." },
+    draftPriorities: { units: ["Awoken Hollow","Morsel Maker","Shattered Shell"], spells: ["Regen","Damage Shield","Stat Morsels"], upgrades: ["+HP","Holdover Regen","Damage Shield"], artifacts: ["Regen boosts","Morsel generation"] },
+    whyItWorks: "Regen keeps the frontline alive while duplicated Morsels rapidly scale your backline.",
+    tags: ["Morsels","Regen","Scaling","Frontline"]
+  },
+  {
+    id: "umbra_morselmaster_stygian",
+    primary: "Umbra", pathId: "morselmaster", secondary: "Stygian",
+    title: "Morselmaster Engine + Frostbite Incant",
+    meta: "Morselmaster duplicates Morsels for scaling while Stygian Incant units scale spell damage and Frostbite.",
+    floorPlan: { top: "Tank frontline, Incant unit behind.", mid: "Morselmaster + Morsel Maker.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Tank benefits from Morsel stats and damage shields.", backline: "Incant unit scales with spells.", support: "Morselmaster stays mid-floor to avoid sweep." },
+    sequencing: { turn1: "Place tank top.", turn2: "Place Incant unit.", turn3: "Deploy Morselmaster + Morsel Maker.", ongoing: "Cycle spells for Incant triggers and feed Morsels." },
+    draftPriorities: { units: ["Sirens","Morsel Maker","Spell Weakness units"], spells: ["Cheap spells","Frostbite","Damage Shield"], upgrades: ["Magic Power","Damage Shield","+HP"], artifacts: ["Incant triggers","Morsel generation"] },
+    whyItWorks: "Duplicated Morsels scale your frontline while Incant units scale into massive spell engines.",
+    tags: ["Morsels","Incant","Frostbite","Scaling"]
+  },
+  {
+    id: "umbra_morselmaster_melting",
+    primary: "Umbra", pathId: "morselmaster", secondary: "Melting",
+    title: "Morselmaster Engine + Reform Burst",
+    meta: "Morselmaster duplicates Morsels for scaling while Melting units deliver burst DPS through Reform loops.",
+    floorPlan: { top: "Tank frontline, Melting DPS behind.", mid: "Morselmaster + Reform engine.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Tank benefits from Morsel stats and damage shields.", backline: "Melting DPS deals burst damage but needs Reform.", support: "Morselmaster stays mid-floor for safety." },
+    sequencing: { turn1: "Place tank top.", turn2: "Place Melting DPS.", turn3: "Deploy Morselmaster + Reform engine.", ongoing: "Feed DPS with Morsels and maintain Reform loops." },
+    draftPriorities: { units: ["Draft","Wickless Baron","Bounty Stalker"], spells: ["Reform","Damage Shield","Stat Morsels"], upgrades: ["Burnout extension","+HP","Damage Shield"], artifacts: ["Reform boosts","Morsel generation"] },
+    whyItWorks: "Duplicated Morsels scale your DPS while Reform cycles deliver explosive burst damage.",
+    tags: ["Morsels","Reform","Burst","Hybrid"]
+  },
+  {
+    id: "umbra_morselmaster_wurmkin",
+    primary: "Umbra", pathId: "morselmaster", secondary: "Wurmkin",
+    title: "Morselmaster Engine + Echo Utility",
+    meta: "Morselmaster duplicates Morsels for scaling while Wurmkin Echo units provide Charged Echoes and utility.",
+    floorPlan: { top: "Tank frontline, Echo unit behind.", mid: "Morselmaster + Morsel Maker.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Tank benefits from Morsel stats and damage shields.", backline: "Echo unit generates Charged Echoes.", support: "Morselmaster stays mid-floor to avoid sweep." },
+    sequencing: { turn1: "Place tank top.", turn2: "Place Echo backliner.", turn3: "Deploy Morselmaster + Morsel Maker.", ongoing: "Feed Morsels and trigger Echo effects." },
+    draftPriorities: { units: ["Kinhost Vessel","Echo units","Morsel Maker"], spells: ["Echo generation","Damage Shield","Stat Morsels"], upgrades: ["+HP","Echo boosts","Damage Shield"], artifacts: ["Charged Echo scaling","Morsel generation"] },
+    whyItWorks: "Echo triggers add consistency and scaling while duplicated Morsels rapidly grow your frontline and backline.",
+    tags: ["Morsels","Echo","Scaling","Hybrid"]
+  },
+
+  /* --------------------------------------------------------
+     MELTING — BURNOUT (61–65)
+  -------------------------------------------------------- */
+  {
+    id: "melting_burnout_hellhorned",
+    primary: "Melting", pathId: "burnout", secondary: "Hellhorned",
+    title: "Burnout DPS + Hellhorned Rage Support",
+    meta: "Burnout units deliver burst damage while Hellhorned provides Rage scaling and frontline stability.",
+    floorPlan: { top: "Hellhorned tank frontline, Burnout DPS behind.", mid: "Reform engine.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Hellhorned tank absorbs hits and scales Rage.", backline: "Burnout DPS deals huge burst damage but needs Reform.", support: "Reform units stay mid-floor for consistent cycling." },
+    sequencing: { turn1: "Place Hellhorned tank top.", turn2: "Place Burnout DPS.", turn3: "Start Reform cycle.", ongoing: "Maintain Rage and Reform loops." },
+    draftPriorities: { units: ["Draft","Wickless Baron","Bounty Stalker"], spells: ["Reform","Burnout","Rage"], upgrades: ["Burnout extension","Multistrike","+HP"], artifacts: ["Reform boosts","Rage scaling"] },
+    whyItWorks: "Burnout units deliver explosive damage while Hellhorned Rage scaling ensures boss-killing consistency.",
+    tags: ["Burnout","Reform","Rage","Burst"]
+  },
+  {
+    id: "melting_burnout_awoken",
+    primary: "Melting", pathId: "burnout", secondary: "Awoken",
+    title: "Burnout DPS + Awoken Regen Wall",
+    meta: "Burnout units deliver burst damage while Awoken provides Regen sustain and frontline durability.",
+    floorPlan: { top: "Awoken tank frontline, Burnout DPS behind.", mid: "Reform engine.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Awoken tank absorbs hits and stays alive with Regen.", backline: "Burnout DPS deals burst damage but needs Reform.", support: "Reform units stay mid-floor for safety." },
+    sequencing: { turn1: "Place Awoken tank top.", turn2: "Place Burnout DPS.", turn3: "Start Reform cycle.", ongoing: "Maintain Regen and Reform loops." },
+    draftPriorities: { units: ["Draft","Wickless Baron","Bounty Stalker"], spells: ["Reform","Burnout","Regen"], upgrades: ["Burnout extension","Holdover Regen","+HP"], artifacts: ["Reform boosts","Regen scaling"] },
+    whyItWorks: "Awoken sustain keeps the frontline alive while Burnout units deliver massive burst DPS every cycle.",
+    tags: ["Burnout","Regen","Reform","Burst"]
+  },
+  {
+    id: "melting_burnout_stygian",
+    primary: "Melting", pathId: "burnout", secondary: "Stygian",
+    title: "Burnout DPS + Frostbite Incant",
+    meta: "Burnout units deliver burst damage while Stygian Incant units scale spell damage and Frostbite.",
+    floorPlan: { top: "Tank frontline, Burnout DPS behind.", mid: "Incant support.", bottom: "Reform engine." },
+    placementLogic: { frontline: "Tank absorbs hits while Burnout DPS deals burst damage.", backline: "Incant units scale with spells.", support: "Reform units stay bottom for consistent cycling." },
+    sequencing: { turn1: "Place tank top.", turn2: "Place Burnout DPS.", turn3: "Place Incant unit mid.", ongoing: "Cycle spells for Incant and Reform." },
+    draftPriorities: { units: ["Sirens","Draft","Wickless Baron"], spells: ["Reform","Cheap spells","Frostbite"], upgrades: ["Burnout extension","Magic Power","+HP"], artifacts: ["Reform boosts","Incant triggers"] },
+    whyItWorks: "Burnout units burst down priority targets while Incant units scale into spell engines that control waves.",
+    tags: ["Burnout","Incant","Frostbite","Hybrid"]
+  },
+  {
+    id: "melting_burnout_umbra",
+    primary: "Melting", pathId: "burnout", secondary: "Umbra",
+    title: "Burnout DPS + Morsel Sustain",
+    meta: "Burnout units deliver burst damage while Umbra provides Morsel-fed survivability and scaling.",
+    floorPlan: { top: "Umbra tank frontline, Burnout DPS behind.", mid: "Morsel Maker + Reform engine.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Umbra tank benefits from Morsel stats and damage shields.", backline: "Burnout DPS deals burst damage but needs Reform.", support: "Morsel Maker stays mid-floor to avoid sweep." },
+    sequencing: { turn1: "Place Umbra tank top.", turn2: "Place Burnout DPS.", turn3: "Deploy Morsel Maker + Reform engine.", ongoing: "Feed Morsels and maintain Reform loops." },
+    draftPriorities: { units: ["Morsel Maker","Draft","Wickless Baron"], spells: ["Reform","Damage Shield","Stat Morsels"], upgrades: ["Burnout extension","+HP","Damage Shield"], artifacts: ["Reform boosts","Morsel generation"] },
+    whyItWorks: "Morsels keep your frontline alive while Burnout units deliver explosive burst DPS every Reform cycle.",
+    tags: ["Burnout","Morsels","Reform","Burst"]
+  },
+  {
+    id: "melting_burnout_wurmkin",
+    primary: "Melting", pathId: "burnout", secondary: "Wurmkin",
+    title: "Burnout DPS + Echo Utility",
+    meta: "Burnout units deliver burst damage while Wurmkin Echo units provide Charged Echoes and utility.",
+    floorPlan: { top: "Tank frontline, Burnout DPS behind.", mid: "Echo unit or Egg + Reform engine.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Tank absorbs hits while benefiting from Echo utility.", backline: "Burnout DPS deals burst damage but needs Reform.", support: "Echo units generate Charged Echoes for consistency." },
+    sequencing: { turn1: "Place tank top.", turn2: "Place Burnout DPS.", turn3: "Deploy Echo unit + Reform engine.", ongoing: "Trigger Echo effects and maintain Reform loops." },
+    draftPriorities: { units: ["Kinhost Vessel","Draft","Wickless Baron"], spells: ["Reform","Echo generation","Damage"], upgrades: ["Burnout extension","Echo boosts","+HP"], artifacts: ["Charged Echo scaling","Reform boosts"] },
+    whyItWorks: "Echo triggers add consistency and scaling while Burnout units deliver massive burst DPS every cycle.",
+    tags: ["Burnout","Echo","Reform","Burst"]
+  },
+
+  /* --------------------------------------------------------
+     MELTING — REFORM (66–70)
+  -------------------------------------------------------- */
+  {
+    id: "melting_reform_hellhorned",
+    primary: "Melting", pathId: "reform", secondary: "Hellhorned",
+    title: "Reform Engine + Hellhorned Rage Backline",
+    meta: "Reform loops revive high-damage units while Hellhorned provides Rage scaling and frontline stability.",
+    floorPlan: { top: "Hellhorned tank frontline, Reform DPS behind.", mid: "Reform engine (Wickless units).", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Hellhorned tank absorbs hits and scales Rage.", backline: "Reform DPS dies and returns stronger each cycle.", support: "Wickless units stay mid-floor for safe Reform triggers." },
+    sequencing: { turn1: "Place Hellhorned tank top.", turn2: "Place Reform DPS.", turn3: "Start Reform cycle.", ongoing: "Maintain Rage and Reform loops." },
+    draftPriorities: { units: ["Wickless Baron","Draft","Bounty Stalker"], spells: ["Reform","Burnout","Rage"], upgrades: ["Burnout extension","Multistrike","+HP"], artifacts: ["Reform boosts","Rage scaling"] },
+    whyItWorks: "Reform units scale explosively while Hellhorned Rage ensures boss-killing consistency.",
+    tags: ["Reform","Rage","Burnout","Burst"]
+  },
+  {
+    id: "melting_reform_awoken",
+    primary: "Melting", pathId: "reform", secondary: "Awoken",
+    title: "Reform Engine + Awoken Regen Wall",
+    meta: "Reform loops revive DPS units while Awoken provides a durable Regen tank.",
+    floorPlan: { top: "Awoken tank frontline, Reform DPS behind.", mid: "Reform engine.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Awoken tank absorbs hits and stays alive with Regen.", backline: "Reform DPS deals burst damage but needs cycling.", support: "Reform units stay mid-floor for safety." },
+    sequencing: { turn1: "Place Awoken tank top.", turn2: "Place Reform DPS.", turn3: "Start Reform cycle.", ongoing: "Maintain Regen and Reform loops." },
+    draftPriorities: { units: ["Draft","Wickless Baron","Bounty Stalker"], spells: ["Reform","Regen","Burnout"], upgrades: ["Burnout extension","Holdover Regen","+HP"], artifacts: ["Reform boosts","Regen scaling"] },
+    whyItWorks: "Awoken sustain keeps the frontline alive while Reform units deliver massive burst DPS every cycle.",
+    tags: ["Reform","Regen","Burnout","Burst"]
+  },
+  {
+    id: "melting_reform_stygian",
+    primary: "Melting", pathId: "reform", secondary: "Stygian",
+    title: "Reform Engine + Frostbite Incant",
+    meta: "Reform units deliver burst damage while Stygian Incant units scale spell damage and Frostbite.",
+    floorPlan: { top: "Tank frontline, Reform DPS behind.", mid: "Incant support.", bottom: "Reform engine." },
+    placementLogic: { frontline: "Tank absorbs hits while Reform DPS deals burst damage.", backline: "Incant units scale with spells.", support: "Reform units stay bottom for consistent cycling." },
+    sequencing: { turn1: "Place tank top.", turn2: "Place Reform DPS.", turn3: "Place Incant unit mid.", ongoing: "Cycle spells for Incant and Reform." },
+    draftPriorities: { units: ["Sirens","Draft","Wickless Baron"], spells: ["Reform","Cheap spells","Frostbite"], upgrades: ["Burnout extension","Magic Power","+HP"], artifacts: ["Reform boosts","Incant triggers"] },
+    whyItWorks: "Reform units burst down priority targets while Incant units melt waves with Frostbite and spell scaling.",
+    tags: ["Reform","Incant","Frostbite","Hybrid"]
+  },
+  {
+    id: "melting_reform_umbra",
+    primary: "Melting", pathId: "reform", secondary: "Umbra",
+    title: "Reform Engine + Morsel Sustain",
+    meta: "Reform units deliver burst damage while Umbra provides Morsel-fed survivability and scaling.",
+    floorPlan: { top: "Umbra tank frontline, Reform DPS behind.", mid: "Morsel Maker + Reform engine.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Umbra tank benefits from Morsel stats and damage shields.", backline: "Reform DPS deals burst damage but needs cycling.", support: "Morsel Maker stays mid-floor for safety." },
+    sequencing: { turn1: "Place Umbra tank top.", turn2: "Place Reform DPS.", turn3: "Deploy Morsel Maker + Reform engine.", ongoing: "Feed Morsels and maintain Reform loops." },
+    draftPriorities: { units: ["Morsel Maker","Draft","Wickless Baron"], spells: ["Reform","Damage Shield","Stat Morsels"], upgrades: ["Burnout extension","+HP","Damage Shield"], artifacts: ["Reform boosts","Morsel generation"] },
+    whyItWorks: "Morsels keep your frontline alive while Reform units deliver explosive burst DPS every cycle.",
+    tags: ["Reform","Morsels","Burst","Hybrid"]
+  },
+  {
+    id: "melting_reform_wurmkin",
+    primary: "Melting", pathId: "reform", secondary: "Wurmkin",
+    title: "Reform Engine + Echo Utility",
+    meta: "Reform units deliver burst damage while Wurmkin Echo units provide Charged Echoes and utility.",
+    floorPlan: { top: "Tank frontline, Reform DPS behind.", mid: "Echo unit or Egg + Reform engine.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Tank absorbs hits while benefiting from Echo utility.", backline: "Reform DPS deals burst damage but needs cycling.", support: "Echo units generate Charged Echoes for consistency." },
+    sequencing: { turn1: "Place tank top.", turn2: "Place Reform DPS.", turn3: "Deploy Echo unit + Reform engine.", ongoing: "Trigger Echo effects and maintain Reform loops." },
+    draftPriorities: { units: ["Kinhost Vessel","Draft","Wickless Baron"], spells: ["Reform","Echo generation","Damage"], upgrades: ["Burnout extension","Echo boosts","+HP"], artifacts: ["Charged Echo scaling","Reform boosts"] },
+    whyItWorks: "Echo triggers add consistency and scaling while Reform units deliver massive burst DPS every cycle.",
+    tags: ["Reform","Echo","Burst","Hybrid"]
+  },
+
+  /* --------------------------------------------------------
+     MELTING — TICKS (71–75)
+  -------------------------------------------------------- */
+  {
+    id: "melting_ticks_hellhorned",
+    primary: "Melting", pathId: "ticks", secondary: "Hellhorned",
+    title: "Ticks Bleed Engine + Hellhorned Rage Backline",
+    meta: "Ticks stack persistent bleed damage on enemies while Hellhorned DPS scales Rage to finish bosses.",
+    floorPlan: { top: "Hellhorned tank frontline, Ticks DPS behind.", mid: "Reform engine.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Hellhorned tank absorbs hits and scales Rage.", backline: "Ticks unit applies persistent bleed and burst damage.", support: "Reform units stay mid-floor for consistent cycling." },
+    sequencing: { turn1: "Place Hellhorned tank top.", turn2: "Place Ticks DPS behind.", turn3: "Start stacking bleed and Rage.", ongoing: "Maintain Reform loops and bleed application." },
+    draftPriorities: { units: ["Draft","Wickless Baron","Animus of Will"], spells: ["Reform","Burnout","Rage"], upgrades: ["Burnout extension","Multistrike","+HP"], artifacts: ["Bleed scaling","Rage boosts"] },
+    whyItWorks: "Ticks bleed stacks melt waves passively while Hellhorned Rage ensures bosses go down fast.",
+    tags: ["Ticks","Bleed","Rage","Burst"]
+  },
+  {
+    id: "melting_ticks_awoken",
+    primary: "Melting", pathId: "ticks", secondary: "Awoken",
+    title: "Ticks Bleed Engine + Awoken Regen Wall",
+    meta: "Ticks stack persistent bleed damage while Awoken provides a durable Regen frontline.",
+    floorPlan: { top: "Awoken tank frontline, Ticks DPS behind.", mid: "Reform engine.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Awoken tank absorbs hits and stays alive with Regen.", backline: "Ticks unit applies bleed and burst damage.", support: "Reform units stay mid-floor for safety." },
+    sequencing: { turn1: "Place Awoken tank top.", turn2: "Place Ticks DPS behind.", turn3: "Start stacking Regen and bleed.", ongoing: "Maintain Reform loops and bleed application." },
+    draftPriorities: { units: ["Draft","Wickless Baron","Awoken Hollow"], spells: ["Reform","Regen","Burnout"], upgrades: ["Burnout extension","Holdover Regen","+HP"], artifacts: ["Bleed scaling","Regen boosts"] },
+    whyItWorks: "Awoken sustain creates an immortal frontline while Ticks bleed grinds enemies down before they climb.",
+    tags: ["Ticks","Bleed","Regen","Burst"]
+  },
+  {
+    id: "melting_ticks_stygian",
+    primary: "Melting", pathId: "ticks", secondary: "Stygian",
+    title: "Ticks Bleed Engine + Frostbite Incant",
+    meta: "Ticks stack bleed while Stygian Incant units scale spell damage and Frostbite for total wave control.",
+    floorPlan: { top: "Tank frontline, Ticks DPS behind.", mid: "Incant support.", bottom: "Reform engine." },
+    placementLogic: { frontline: "Tank absorbs hits while Ticks DPS applies bleed.", backline: "Incant units scale with spells.", support: "Reform units stay bottom for consistent cycling." },
+    sequencing: { turn1: "Place tank top.", turn2: "Place Ticks DPS behind.", turn3: "Place Incant unit mid.", ongoing: "Cycle spells for Incant and bleed application." },
+    draftPriorities: { units: ["Sirens","Draft","Wickless Baron"], spells: ["Reform","Cheap spells","Frostbite"], upgrades: ["Burnout extension","Magic Power","+HP"], artifacts: ["Bleed scaling","Incant triggers"] },
+    whyItWorks: "Ticks bleed and Frostbite stack together to shred wave HP while Incant units scale into finishing engines.",
+    tags: ["Ticks","Bleed","Incant","Frostbite"]
+  },
+  {
+    id: "melting_ticks_umbra",
+    primary: "Melting", pathId: "ticks", secondary: "Umbra",
+    title: "Ticks Bleed Engine + Morsel Sustain",
+    meta: "Ticks stack bleed damage while Umbra provides Morsel-fed survivability and scaling.",
+    floorPlan: { top: "Umbra tank frontline, Ticks DPS behind.", mid: "Morsel Maker + Reform engine.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Umbra tank benefits from Morsel stats and damage shields.", backline: "Ticks DPS applies bleed and burst damage.", support: "Morsel Maker stays mid-floor to avoid sweep." },
+    sequencing: { turn1: "Place Umbra tank top.", turn2: "Place Ticks DPS behind.", turn3: "Deploy Morsel Maker + Reform engine.", ongoing: "Feed Morsels and maintain bleed application." },
+    draftPriorities: { units: ["Morsel Maker","Draft","Wickless Baron"], spells: ["Reform","Damage Shield","Stat Morsels"], upgrades: ["Burnout extension","+HP","Damage Shield"], artifacts: ["Bleed scaling","Morsel generation"] },
+    whyItWorks: "Morsels keep the frontline durable while Ticks bleed stacks do sustained work between Reform bursts.",
+    tags: ["Ticks","Bleed","Morsels","Hybrid"]
+  },
+  {
+    id: "melting_ticks_wurmkin",
+    primary: "Melting", pathId: "ticks", secondary: "Wurmkin",
+    title: "Ticks Bleed Engine + Echo Utility",
+    meta: "Ticks stack bleed damage while Wurmkin Echo units provide Charged Echoes and utility.",
+    floorPlan: { top: "Tank frontline, Ticks DPS behind.", mid: "Echo unit or Egg + Reform engine.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Tank absorbs hits while benefiting from Echo utility.", backline: "Ticks DPS applies bleed and burst damage.", support: "Echo units generate Charged Echoes for consistency." },
+    sequencing: { turn1: "Place tank top.", turn2: "Place Ticks DPS behind.", turn3: "Deploy Echo unit + Reform engine.", ongoing: "Trigger Echo effects and maintain bleed stacks." },
+    draftPriorities: { units: ["Kinhost Vessel","Draft","Wickless Baron"], spells: ["Reform","Echo generation","Damage"], upgrades: ["Burnout extension","Echo boosts","+HP"], artifacts: ["Charged Echo scaling","Bleed scaling"] },
+    whyItWorks: "Echo triggers add consistency and utility while Ticks bleed grinds enemies down between Reform bursts.",
+    tags: ["Ticks","Bleed","Echo","Burst"]
+  },
+
+  /* --------------------------------------------------------
+     WURMKIN — ECHO (76–80)
+  -------------------------------------------------------- */
+  {
+    id: "wurmkin_echo_hellhorned",
+    primary: "Wurmkin", pathId: "echo", secondary: "Hellhorned",
+    title: "Echo Trigger Engine + Hellhorned Rage Backline",
+    meta: "Echo triggers amplify spell and unit effects while Hellhorned DPS scales Rage for lethal finishing power.",
+    floorPlan: { top: "Hellhorned tank frontline, Echo unit behind.", mid: "Egg or Echo support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Hellhorned tank absorbs hits and scales Rage.", backline: "Echo unit generates Charged Echoes for triggers.", support: "Eggs or Echo units stay mid-floor for safety." },
+    sequencing: { turn1: "Place Hellhorned tank top.", turn2: "Place Echo backliner.", turn3: "Start generating Charged Echoes.", ongoing: "Maintain Rage and trigger Echo effects." },
+    draftPriorities: { units: ["Kinhost Vessel","Echo units","Steelworker"], spells: ["Echo generation","Damage","Rage"], upgrades: ["Multistrike","Echo boosts","+HP"], artifacts: ["Charged Echo scaling","Rage boosts"] },
+    whyItWorks: "Echo triggers add consistency and scaling while Hellhorned Rage delivers massive boss damage.",
+    tags: ["Echo","Rage","Scaling","Hybrid"]
+  },
+  {
+    id: "wurmkin_echo_awoken",
+    primary: "Wurmkin", pathId: "echo", secondary: "Awoken",
+    title: "Echo Trigger Engine + Awoken Regen Wall",
+    meta: "Echo triggers amplify spell effects while Awoken provides a durable Regen tank.",
+    floorPlan: { top: "Awoken tank frontline, Echo unit behind.", mid: "Egg or Echo support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Awoken tank absorbs hits and stays alive with Regen.", backline: "Echo unit generates Charged Echoes.", support: "Eggs or Echo units stay mid-floor for safety." },
+    sequencing: { turn1: "Place Awoken tank top.", turn2: "Place Echo backliner.", turn3: "Start generating Charged Echoes.", ongoing: "Maintain Regen and trigger Echo effects." },
+    draftPriorities: { units: ["Kinhost Vessel","Echo units","Awoken Hollow"], spells: ["Echo generation","Regen","Damage"], upgrades: ["Echo boosts","Holdover Regen","+HP"], artifacts: ["Charged Echo scaling","Regen boosts"] },
+    whyItWorks: "Regen keeps the frontline alive while Echo triggers amplify your entire engine.",
+    tags: ["Echo","Regen","Scaling","Frontline"]
+  },
+  {
+    id: "wurmkin_echo_stygian",
+    primary: "Wurmkin", pathId: "echo", secondary: "Stygian",
+    title: "Echo Trigger Engine + Frostbite Incant",
+    meta: "Echo triggers amplify spell effects while Stygian Incant units scale spell damage and Frostbite.",
+    floorPlan: { top: "Tank frontline, Echo unit behind.", mid: "Incant support.", bottom: "Egg or chump blockers." },
+    placementLogic: { frontline: "Tank absorbs hits while benefiting from Echo utility.", backline: "Echo unit generates Charged Echoes.", support: "Incant units scale with spells and Echo triggers." },
+    sequencing: { turn1: "Place tank top.", turn2: "Place Echo backliner.", turn3: "Place Incant unit mid.", ongoing: "Cycle spells for Incant and Echo triggers." },
+    draftPriorities: { units: ["Sirens","Kinhost Vessel","Echo units"], spells: ["Echo generation","Cheap spells","Frostbite"], upgrades: ["Magic Power","Echo boosts","+HP"], artifacts: ["Incant triggers","Charged Echo scaling"] },
+    whyItWorks: "Echo triggers supercharge Incant scaling, creating a spell engine that melts waves and bosses.",
+    tags: ["Echo","Incant","Frostbite","Scaling"]
+  },
+  {
+    id: "wurmkin_echo_umbra",
+    primary: "Wurmkin", pathId: "echo", secondary: "Umbra",
+    title: "Echo Trigger Engine + Morsel Sustain",
+    meta: "Echo triggers amplify spell effects while Umbra provides Morsel-fed survivability and scaling.",
+    floorPlan: { top: "Umbra tank frontline, Echo unit behind.", mid: "Morsel Maker or Egg.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Umbra tank benefits from Morsel stats and damage shields.", backline: "Echo unit generates Charged Echoes.", support: "Morsel Maker stays mid-floor to avoid sweep." },
+    sequencing: { turn1: "Place Umbra tank top.", turn2: "Place Echo backliner.", turn3: "Deploy Morsel Maker or Egg.", ongoing: "Feed Morsels and trigger Echo effects." },
+    draftPriorities: { units: ["Morsel Maker","Kinhost Vessel","Echo units"], spells: ["Echo generation","Damage Shield","Stat Morsels"], upgrades: ["Echo boosts","+HP","Damage Shield"], artifacts: ["Charged Echo scaling","Morsel generation"] },
+    whyItWorks: "Morsels keep your frontline alive while Echo triggers amplify your entire engine.",
+    tags: ["Echo","Morsels","Damage Shield","Scaling"]
+  },
+  {
+    id: "wurmkin_echo_melting",
+    primary: "Wurmkin", pathId: "echo", secondary: "Melting",
+    title: "Echo Trigger Engine + Reform Burst",
+    meta: "Echo triggers amplify spell effects while Melting units deliver burst DPS through Reform loops.",
+    floorPlan: { top: "Tank frontline, Echo unit behind.", mid: "Reform engine + Egg.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Tank absorbs hits while benefiting from Echo utility.", backline: "Echo unit generates Charged Echoes.", support: "Reform units stay mid-floor for consistent cycling." },
+    sequencing: { turn1: "Place tank top.", turn2: "Place Echo backliner.", turn3: "Deploy Reform engine.", ongoing: "Trigger Echo effects and maintain Reform loops." },
+    draftPriorities: { units: ["Kinhost Vessel","Draft","Wickless Baron"], spells: ["Reform","Echo generation","Damage"], upgrades: ["Echo boosts","Burnout extension","+HP"], artifacts: ["Charged Echo scaling","Reform boosts"] },
+    whyItWorks: "Echo triggers add consistency and scaling while Reform units deliver explosive burst DPS every cycle.",
+    tags: ["Echo","Reform","Burst","Hybrid"]
+  },
+
+  /* --------------------------------------------------------
+     WURMKIN — EGGS (81–85)
+  -------------------------------------------------------- */
+  {
+    id: "wurmkin_eggs_hellhorned",
+    primary: "Wurmkin", pathId: "eggs", secondary: "Hellhorned",
+    title: "Kinhost Egg + Hellhorned Rage Support",
+    meta: "Egg hatches into a powerful unit while Hellhorned provides Rage scaling and frontline stability.",
+    floorPlan: { top: "Hellhorned tank frontline, Egg behind.", mid: "Echo support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Hellhorned tank absorbs hits and scales Rage.", backline: "Egg hatches faster with Echo triggers.", support: "Echo units stay mid-floor for safety." },
+    sequencing: { turn1: "Place Hellhorned tank top.", turn2: "Place Egg behind.", turn3: "Start generating Charged Echoes.", ongoing: "Maintain Rage and Echo triggers to hatch Egg quickly." },
+    draftPriorities: { units: ["Kinhost Vessel","Echo units","Steelworker"], spells: ["Echo generation","Damage","Rage"], upgrades: ["Multistrike","Echo boosts","+HP"], artifacts: ["Egg hatching","Rage boosts"] },
+    whyItWorks: "Echo triggers accelerate Egg hatching while Hellhorned Rage ensures massive boss damage.",
+    tags: ["Egg","Echo","Rage","Scaling"]
+  },
+  {
+    id: "wurmkin_eggs_awoken",
+    primary: "Wurmkin", pathId: "eggs", secondary: "Awoken",
+    title: "Kinhost Egg + Awoken Regen Wall",
+    meta: "Egg hatches into a powerful unit while Awoken provides Regen sustain and frontline durability.",
+    floorPlan: { top: "Awoken tank frontline, Egg behind.", mid: "Echo support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Awoken tank absorbs hits and stays alive with Regen.", backline: "Egg hatches faster with Echo triggers.", support: "Echo units stay mid-floor for safety." },
+    sequencing: { turn1: "Place Awoken tank top.", turn2: "Place Egg behind.", turn3: "Start generating Charged Echoes.", ongoing: "Maintain Regen and Echo triggers to hatch Egg quickly." },
+    draftPriorities: { units: ["Kinhost Vessel","Echo units","Awoken Hollow"], spells: ["Echo generation","Regen","Damage"], upgrades: ["Echo boosts","Holdover Regen","+HP"], artifacts: ["Egg hatching","Regen boosts"] },
+    whyItWorks: "Regen keeps the frontline alive while Echo triggers accelerate Egg hatching into a powerful unit.",
+    tags: ["Egg","Regen","Echo","Frontline"]
+  },
+  {
+    id: "wurmkin_eggs_stygian",
+    primary: "Wurmkin", pathId: "eggs", secondary: "Stygian",
+    title: "Kinhost Egg + Frostbite Incant",
+    meta: "Egg hatches into a powerful unit while Stygian Incant units scale spell damage and Frostbite.",
+    floorPlan: { top: "Tank frontline, Egg behind.", mid: "Incant support.", bottom: "Echo or chump blockers." },
+    placementLogic: { frontline: "Tank absorbs hits while benefiting from Echo utility.", backline: "Egg hatches faster with Echo triggers.", support: "Incant units scale with spells and Echo triggers." },
+    sequencing: { turn1: "Place tank top.", turn2: "Place Egg behind.", turn3: "Place Incant unit mid.", ongoing: "Cycle spells for Incant and Echo triggers." },
+    draftPriorities: { units: ["Sirens","Kinhost Vessel","Echo units"], spells: ["Echo generation","Cheap spells","Frostbite"], upgrades: ["Magic Power","Echo boosts","+HP"], artifacts: ["Incant triggers","Egg hatching"] },
+    whyItWorks: "Echo triggers supercharge both Egg hatching and Incant scaling, creating a devastating spell engine.",
+    tags: ["Egg","Incant","Frostbite","Scaling"]
+  },
+  {
+    id: "wurmkin_eggs_umbra",
+    primary: "Wurmkin", pathId: "eggs", secondary: "Umbra",
+    title: "Kinhost Egg + Morsel Sustain",
+    meta: "Egg hatches into a powerful unit while Umbra provides Morsel-fed survivability and scaling.",
+    floorPlan: { top: "Umbra tank frontline, Egg behind.", mid: "Morsel Maker or Echo support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Umbra tank benefits from Morsel stats and damage shields.", backline: "Egg hatches faster with Echo triggers.", support: "Morsel Maker stays mid-floor to avoid sweep." },
+    sequencing: { turn1: "Place Umbra tank top.", turn2: "Place Egg behind.", turn3: "Deploy Morsel Maker or Echo unit.", ongoing: "Feed Morsels and trigger Echo effects." },
+    draftPriorities: { units: ["Morsel Maker","Kinhost Vessel","Echo units"], spells: ["Echo generation","Damage Shield","Stat Morsels"], upgrades: ["Echo boosts","+HP","Damage Shield"], artifacts: ["Egg hatching","Morsel generation"] },
+    whyItWorks: "Morsels keep your frontline alive while Echo triggers accelerate Egg hatching into a powerhouse.",
+    tags: ["Egg","Morsels","Echo","Scaling"]
+  },
+  {
+    id: "wurmkin_eggs_melting",
+    primary: "Wurmkin", pathId: "eggs", secondary: "Melting",
+    title: "Kinhost Egg + Reform Burst",
+    meta: "Egg hatches into a powerful unit while Melting units deliver burst DPS through Reform loops.",
+    floorPlan: { top: "Tank frontline, Egg behind.", mid: "Reform engine + Echo support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Tank absorbs hits while benefiting from Echo utility.", backline: "Egg hatches faster with Echo triggers.", support: "Reform units stay mid-floor for consistent cycling." },
+    sequencing: { turn1: "Place tank top.", turn2: "Place Egg behind.", turn3: "Deploy Reform engine.", ongoing: "Trigger Echo effects and maintain Reform loops." },
+    draftPriorities: { units: ["Kinhost Vessel","Draft","Wickless Baron"], spells: ["Reform","Echo generation","Damage"], upgrades: ["Echo boosts","Burnout extension","+HP"], artifacts: ["Egg hatching","Reform boosts"] },
+    whyItWorks: "Echo triggers accelerate Egg hatching while Reform units deliver explosive burst DPS every cycle.",
+    tags: ["Egg","Reform","Echo","Burst"]
+  },
+
+  /* --------------------------------------------------------
+     WURMKIN — SHARD (86–90)
+  -------------------------------------------------------- */
+  {
+    id: "wurmkin_shard_hellhorned",
+    primary: "Wurmkin", pathId: "shard", secondary: "Hellhorned",
+    title: "Shard Barrage + Hellhorned Rage Backline",
+    meta: "Shards deal chip damage to all enemies while Hellhorned DPS scales Rage for lethal boss finishing power.",
+    floorPlan: { top: "Hellhorned tank frontline, Shard unit behind.", mid: "Echo or Egg support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Hellhorned tank absorbs hits and scales Rage.", backline: "Shard unit deals chip damage to all enemies each turn.", support: "Eggs or Echo units stay mid-floor for safety." },
+    sequencing: { turn1: "Place Hellhorned tank top.", turn2: "Place Shard unit behind.", turn3: "Start generating Charged Echoes.", ongoing: "Maintain Rage and Shard triggers each turn." },
+    draftPriorities: { units: ["Kinhost Vessel","Echo units","Steelworker"], spells: ["Echo generation","Damage","Rage"], upgrades: ["Multistrike","Echo boosts","+HP"], artifacts: ["Shard scaling","Rage boosts"] },
+    whyItWorks: "Shards passively chip all enemies every turn while Hellhorned Rage delivers the killing blow on bosses.",
+    tags: ["Shard","Rage","Echo","Hybrid"]
+  },
+  {
+    id: "wurmkin_shard_awoken",
+    primary: "Wurmkin", pathId: "shard", secondary: "Awoken",
+    title: "Shard Barrage + Awoken Regen Wall",
+    meta: "Shards deal chip damage to all enemies while Awoken provides a durable Regen frontline.",
+    floorPlan: { top: "Awoken tank frontline, Shard unit behind.", mid: "Echo or Egg support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Awoken tank absorbs hits and stays alive with Regen.", backline: "Shard unit deals chip damage to all enemies each turn.", support: "Eggs or Echo units stay mid-floor for safety." },
+    sequencing: { turn1: "Place Awoken tank top.", turn2: "Place Shard unit behind.", turn3: "Start generating Charged Echoes.", ongoing: "Maintain Regen and Shard triggers each turn." },
+    draftPriorities: { units: ["Kinhost Vessel","Echo units","Awoken Hollow"], spells: ["Echo generation","Regen","Damage"], upgrades: ["Echo boosts","Holdover Regen","+HP"], artifacts: ["Shard scaling","Regen boosts"] },
+    whyItWorks: "Regen keeps the frontline immortal while Shards passively whittle every enemy on the floor turn by turn.",
+    tags: ["Shard","Regen","Echo","Frontline"]
+  },
+  {
+    id: "wurmkin_shard_stygian",
+    primary: "Wurmkin", pathId: "shard", secondary: "Stygian",
+    title: "Shard Barrage + Frostbite Incant",
+    meta: "Shards deal chip damage to all enemies while Stygian Incant units scale spell damage and Frostbite.",
+    floorPlan: { top: "Tank frontline, Shard unit behind.", mid: "Incant support.", bottom: "Egg or chump blockers." },
+    placementLogic: { frontline: "Tank absorbs hits while Shard unit chips all enemies.", backline: "Shard unit synergizes with Incant spell cycling.", support: "Incant units scale with spells and Echo triggers." },
+    sequencing: { turn1: "Place tank top.", turn2: "Place Shard unit behind.", turn3: "Place Incant unit mid.", ongoing: "Cycle spells for Incant and Shard triggers." },
+    draftPriorities: { units: ["Sirens","Kinhost Vessel","Echo units"], spells: ["Echo generation","Cheap spells","Frostbite"], upgrades: ["Magic Power","Echo boosts","+HP"], artifacts: ["Incant triggers","Shard scaling"] },
+    whyItWorks: "Shards and Frostbite stack together to kill waves before they climb while Incant units scale into a finishing engine.",
+    tags: ["Shard","Incant","Frostbite","Scaling"]
+  },
+  {
+    id: "wurmkin_shard_umbra",
+    primary: "Wurmkin", pathId: "shard", secondary: "Umbra",
+    title: "Shard Barrage + Morsel Sustain",
+    meta: "Shards deal chip damage to all enemies while Umbra provides Morsel-fed survivability and scaling.",
+    floorPlan: { top: "Umbra tank frontline, Shard unit behind.", mid: "Morsel Maker or Echo support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Umbra tank benefits from Morsel stats and damage shields.", backline: "Shard unit chips all enemies passively each turn.", support: "Morsel Maker stays mid-floor to avoid sweep." },
+    sequencing: { turn1: "Place Umbra tank top.", turn2: "Place Shard unit behind.", turn3: "Deploy Morsel Maker or Echo unit.", ongoing: "Feed Morsels and let Shards chip enemies every turn." },
+    draftPriorities: { units: ["Morsel Maker","Kinhost Vessel","Echo units"], spells: ["Echo generation","Damage Shield","Stat Morsels"], upgrades: ["Echo boosts","+HP","Damage Shield"], artifacts: ["Shard scaling","Morsel generation"] },
+    whyItWorks: "Morsels keep your frontline healthy while Shards provide free passive damage that compounds over longer fights.",
+    tags: ["Shard","Morsels","Echo","Scaling"]
+  },
+  {
+    id: "wurmkin_shard_melting",
+    primary: "Wurmkin", pathId: "shard", secondary: "Melting",
+    title: "Shard Barrage + Reform Burst",
+    meta: "Shards deal chip damage to all enemies while Melting units deliver burst DPS through Reform loops.",
+    floorPlan: { top: "Tank frontline, Shard unit behind.", mid: "Reform engine + Echo support.", bottom: "Chump blockers." },
+    placementLogic: { frontline: "Tank absorbs hits while Shard unit chips all enemies.", backline: "Shard unit primes enemies for Reform burst kills.", support: "Reform units stay mid-floor for consistent cycling." },
+    sequencing: { turn1: "Place tank top.", turn2: "Place Shard unit behind.", turn3: "Deploy Reform engine.", ongoing: "Let Shards soften enemies then finish with Reform bursts." },
+    draftPriorities: { units: ["Kinhost Vessel","Draft","Wickless Baron"], spells: ["Reform","Echo generation","Damage"], upgrades: ["Echo boosts","Burnout extension","+HP"], artifacts: ["Shard scaling","Reform boosts"] },
+    whyItWorks: "Shards pre-damage every enemy so Reform burst units can clean floors more efficiently every cycle.",
+    tags: ["Shard","Reform","Echo","Burst"]
+  }
+
+]; // end BUILDS
+
+/* ---------------------------------------------------
+   INIT — Build clan grid and show clan screen on load
+--------------------------------------------------- */
+buildClanGrid();
+showScreen("clan");
+
+}); // end DOMContentLoaded
+</script>
+
+<script>
+// ============================================================
+// INLINE PWA MANIFEST — injected so no external file needed
+// ============================================================
+(function() {
+  const manifest = {
+    name: "Monster Train Build Codex",
+    short_name: "MT Codex",
+    description: "All clans, all paths, all secondaries",
+    start_url: ".",
+    display: "standalone",
+    orientation: "portrait",
+    background_color: "#05060a",
+    theme_color: "#05060a",
+    icons: [
+      {
+        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%2305060a'/%3E%3Ctext x='50%25' y='55%25' font-size='110' text-anchor='middle' dominant-baseline='middle' fill='%23ff4b3a'%3E%F0%9F%9A%82%3C/text%3E%3C/svg%3E",
+        sizes: "192x192",
+        type: "image/svg+xml"
+      }
+    ]
+  };
+  const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = url;
+  document.head.appendChild(link);
+})();
+
+// ============================================================
+// INSTALL PROMPT — shows "Add to Home Screen" banner
+// ============================================================
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const banner = document.getElementById('installBanner');
+  if (banner) banner.style.display = 'flex';
+});
+
+window.addEventListener('appinstalled', () => {
+  const banner = document.getElementById('installBanner');
+  if (banner) banner.style.display = 'none';
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  const installBtn = document.getElementById('installBtn');
+  const dismissBtn = document.getElementById('dismissInstall');
+  if (installBtn) {
+    installBtn.addEventListener('click', () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+      }
+    });
+  }
+  if (dismissBtn) {
+    dismissBtn.addEventListener('click', () => {
+      document.getElementById('installBanner').style.display = 'none';
+    });
+  }
+});
+</script>
+
+<!-- INSTALL BANNER (hidden until browser fires beforeinstallprompt) -->
+<div id="installBanner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:999;background:#0b0d14;border-top:1px solid rgba(255,255,255,0.1);padding:12px 16px;align-items:center;justify-content:space-between;gap:12px;font-family:system-ui,sans-serif;">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span style="font-size:22px;">🚂</span>
+    <div>
+      <div style="color:#f5f7ff;font-size:13px;font-weight:600;">Add to Home Screen</div>
+      <div style="color:#a5acc7;font-size:11px;">Works offline once installed</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <button id="installBtn" style="background:#6b8bff;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;">Install</button>
+    <button id="dismissInstall" style="background:transparent;color:#a5acc7;border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:8px 10px;font-size:13px;cursor:pointer;">✕</button>
+  </div>
+</div>
+
+</body>
+</html>
